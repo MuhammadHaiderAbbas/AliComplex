@@ -159,11 +159,12 @@ function referenceLetterHTML(d, ref, code, status) {
 }
 
 // ---------- organisation chart ----------
-// Drawn as a real tree with connector lines and arrows. Each person has a layout for the people under them:
-//   row    – side by side under a horizontal line (arrows down)
-//   column – a list under them with a bracket line (arrows right)
-//   stack  – blocks placed one below the other (used by connectors)
-// "junction" entries are connectors only: they draw lines but no box.
+// Laid out like the hospital's own chart: blue boxes with name and designation, joined by arrows.
+// Each person has a layout for the people under them:
+//   row    – side by side under a line (arrows down)
+//   column – a list below them, fed from a line on the left (arrows right)
+//   rail   – a row of boxes under a line that continues to a rail on the right; the rest hang off the rail (arrows left)
+// "junction" entries draw lines only (no box). Lines are drawn after layout from the real box positions.
 const GRP_LABEL = { leadership: 'Management', clinical: 'Clinical Services', allied: 'Allied Health', nursing: 'Nursing', admin: 'Administration & Finance', support: 'Support Services', group: '', junction: '', staff: '' };
 const isPerson = p => p && p.grp !== 'group' && p.grp !== 'junction';
 
@@ -174,59 +175,127 @@ function orgTree(list) {
   const kids = p => (by[p.id] || []).sort((a, b) => a.sort_order - b.sort_order || a.id - b.id);
   return { roots, kids };
 }
-let OC_AVATARS = false;
-function personCard(p, cls = '') {
+// one box: leaders show their designation above the name, everyone else below it
+function ocBox(p, depth, small) {
   if (p.grp === 'junction') return '';
-  if (p.grp === 'group') return `<div class="oc-card oc-group ${cls}"><b>${esc(p.name)}</b></div>`;
-  const av = OC_AVATARS && typeof avatarHTML === 'function';
-  return `<div class="oc-card oc-${esc(p.grp)} ${cls} ${av ? 'has-av' : ''}">${av ? avatarHTML(p, 'oc-av') : ''}<b>${esc(p.name)}</b>${p.role ? `<span>${esc(p.role)}</span>` : ''}${p.qualification ? `<small>${esc(p.qualification)}</small>` : ''}</div>`;
+  if (p.grp === 'group') return `<div class="ob grp" data-oc="${p.id}"><b>${esc(p.name)}</b></div>`;
+  const top = depth < 2 || /^head of/i.test(p.role || '');
+  const role = p.role ? `<span class="ob-r">${esc(p.role)}</span>` : '', q = p.qualification ? `<small>${esc(p.qualification)}</small>` : '';
+  return `<div class="ob ${depth < 2 ? 'xl' : ''} ${top ? 'top' : ''} ${small ? 'sm' : ''}" data-oc="${p.id}">${top ? role : ''}<b>${esc(p.name)}</b>${top ? '' : role}${q}</div>`;
 }
-function ocNode(p, kids, depth = 0) {
-  const ch = kids(p), junction = p.grp === 'junction';
-  const lay = p.layout || 'column';
-  const box = personCard(p, depth < 2 ? 'lg' : (ch.length ? 'head' : 'sm'));
-  if (!ch.length) return `<div class="t-node">${box}</div>`;
-  const label = p.child_label ? `<div class="t-label">${esc(p.child_label)}</div>` : '';
-  let inner;
-  if (lay === 'row') inner = `<div class="t-row ${ch.length === 1 ? 'one' : ''}">${ch.map(c => `<div class="t-cell ${c.grp === 'junction' ? 'jn' : ''} ${c.grp === 'junction' && (c.layout || 'column') === 'column' ? 'jcol' : ''} ${c.grp !== 'junction' && (c.layout || 'column') === 'column' && kids(c).length ? 'lcol' : ''}">${ocNode(c, kids, depth + 1)}</div>`).join('')}</div>`;
-  else if (lay === 'rail') {
-    // first child hangs below the line; the rest go down a rail on the right with arrows pointing left
+function ocKids(p, ch, kids, depth) {
+  const lay = ['row', 'column', 'stack'].includes(p.layout) ? p.layout : 'column';
+  const small = lay === 'row' && ch.length >= 3;
+  const label = p.child_label ? `<div class="on-label" data-for="${p.id}">${esc(p.child_label)}</div>` : '';
+  return `${label}<div class="on-kids k-${lay} ${label ? 'lbl' : ''}">${ch.map(c => ocNode(c, kids, depth + 1, small && !kids(c).length)).join('')}</div>`;
+}
+function ocNode(p, kids, depth = 0, small = false) {
+  const ch = kids(p), box = ocBox(p, depth, small);
+  if (!ch.length) return `<div class="on">${box}</div>`;
+  if (p.layout === 'rail') {
     const [top, ...rest] = ch;
+    const heads = top.grp === 'junction' ? kids(top) : [top];
     const items = rest.flatMap(r => r.grp === 'junction' ? kids(r) : [r]);
-    inner = `<div class="rail-top">${ocNode(top, kids, depth + 1)}</div><div class="rail-col">${items.map(c => `<div class="rail-item">${ocNode(c, kids, depth + 1)}</div>`).join('')}</div>`;
+    const [first, ...others] = heads, n = Math.max(heads.length, 2);
+    const fk = first ? kids(first) : [];
+    return `<div class="on on-rail" data-rail="${p.id}">${box}<div class="rail-g" style="grid-template-columns:repeat(${n},auto)">
+      ${first ? `<div class="rail-h first">${ocBox(first, depth + 1)}</div>` : ''}
+      ${others.map(o => `<div class="rail-h">${ocNode(o, kids, depth + 1)}</div>`).join('')}
+      <div class="rail-l">${fk.length ? ocKids(first, fk, kids, depth + 1) : ''}</div>
+      <div class="rail-r" style="grid-column:2 / span ${n - 1}">${items.map(c => `<div class="rail-i">${ocNode(c, kids, depth + 1)}</div>`).join('')}</div>
+    </div></div>`;
   }
-  else if (lay === 'stack') inner = `<div class="t-stack">${ch.map(c => `<div class="t-block">${ocNode(c, kids, depth + 1)}</div>`).join('')}</div>`;
-  else inner = `<div class="t-col">${ch.map(c => `<div class="t-item">${ocNode(c, kids, depth + 1)}</div>`).join('')}</div>`;
-  return `<div class="t-node lay-${lay} ${junction ? 'junction' : ''}">${box}${junction ? '' : '<div class="t-stem"></div>'}${label}${inner}</div>`;
+  const lay = ['row', 'column', 'stack'].includes(p.layout) ? p.layout : 'column';
+  return `<div class="on on-${lay}">${box}${ocKids(p, ch, kids, depth)}</div>`;
 }
-// Simple indented list (used on small phone screens)
+// Simple indented list (kept for anything that wants a text version)
 function orgListHTML(list) {
   const { roots, kids } = orgTree(list);
   const li = p => { const ch = kids(p);
     const sub = ch.length ? `<ul class="oc-list">${ch.map(li).join('')}</ul>` : '';
-    return p.grp === 'junction' ? ch.map(li).join('') : `<li>${personCard(p, 'sm')}${sub}</li>`; };
+    return p.grp === 'junction' ? ch.map(li).join('') : `<li><b>${esc(p.name)}</b>${p.role ? ` – ${esc(p.role)}` : ''}${sub}</li>`; };
   return `<ul class="oc-list oc-root">${roots.map(li).join('')}</ul>`;
 }
+const OC_DATA = [];
 function orgChartHTML(list, opts = {}) {
-  OC_AVATARS = !!opts.avatars;
   if (!list.length) return '<p class="muted">No team members to show yet.</p>';
-  const { roots, kids } = orgTree(list);
-  return `<div class="tree-fit"><div class="tree">${roots.map(r => ocNode(r, kids)).join('')}</div></div>
-    ${opts.list === false ? '' : `<div class="tree-list">${orgListHTML(list)}</div>`}`;
+  const { roots, kids } = orgTree(list), i = OC_DATA.push(list) - 1, head = roots.find(isPerson);
+  const sign = opts.sign !== false && head ? `<div class="oc-sign">${esc(head.name)}<br>${esc(head.role || '')}</div>` : '';
+  return `<div class="tree-fit ${opts.scroll ? 'scroll' : ''}" ${opts.minZoom ? `data-minz="${opts.minZoom}"` : ''}><div class="tree" data-no-tr data-oc-set="${i}">${roots.map(r => ocNode(r, kids)).join('')}${sign}</div></div>`;
 }
-// Shrink a drawn chart so it fits its container width
+// Draw the connecting lines and arrows from where the boxes actually ended up
+function ocDraw(tree) {
+  const list = OC_DATA[tree.dataset.ocSet]; if (!list) return;
+  tree.querySelectorAll(':scope > svg.oc-lines').forEach(s => s.remove());
+  const { roots, kids } = orgTree(list);
+  const T = tree.getBoundingClientRect(); if (!T.width) return;
+  const z = T.width / tree.offsetWidth || 1;
+  const box = el => { const r = el.getBoundingClientRect(), l = (r.left - T.left) / z, t = (r.top - T.top) / z, w = r.width / z, h = r.height / z;
+    return { l, t, r: l + w, b: t + h, cx: l + w / 2, cy: t + h / 2 }; };
+  const R = id => { const el = tree.querySelector(`[data-oc="${id}"]`); return el ? box(el) : null; };
+  const d = [], tips = [], entry = new Map();
+  const L = (x1, y1, x2, y2) => d.push(`M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`);
+  const A = (x, y, dir) => tips.push(dir === 'd' ? `${x - 5},${y - 9} ${x + 5},${y - 9} ${x},${y}` : dir === 'r' ? `${x - 9},${y - 5} ${x - 9},${y + 5} ${x},${y}` : `${x + 9},${y - 5} ${x + 9},${y + 5} ${x},${y}`);
+  const topOf = c => { if (c.grp !== 'junction') { const r = R(c.id); return r && { x: r.cx, y: r.t }; } return entry.get(c.id); };
+  function rail(p, ch) {
+    const [top, ...rest] = ch;
+    const heads = (top.grp === 'junction' ? kids(top) : [top]).map(c => R(c.id)).filter(Boolean);
+    const items = rest.flatMap(r => r.grp === 'junction' ? kids(r) : [r]).map(c => R(c.id)).filter(Boolean);
+    if (!heads.length) return;
+    const el = tree.querySelector(`[data-rail="${p.id}"] > .rail-g`), g = el ? box(el) : null;
+    const y = Math.min(...heads.map(r => r.t)) - 15, x = Math.max(...heads.concat(items).map(r => r.r), g ? g.r - 10 : 0) + 4;
+    L(Math.min(...heads.map(r => r.cx)), y, x, y);
+    heads.forEach(r => { L(r.cx, y, r.cx, r.t); A(r.cx, r.t, 'd'); });
+    if (items.length) { L(x, y, x, items[items.length - 1].cy); items.forEach(r => { L(x, r.cy, r.r, r.cy); A(r.r, r.cy, 'l'); }); }
+    entry.set(p.id, { x: (Math.max(...heads.map(r => r.cx)) + x) / 2, y });
+  }
+  function draw(p) {
+    const ch = kids(p);
+    if (p.layout === 'rail') { ch.forEach(c => c.grp === 'junction' ? kids(c).forEach(draw) : draw(c)); if (ch.length) rail(p, ch); return; }
+    ch.forEach(draw);
+    if (!ch.length) return;
+    const pr = p.grp === 'junction' ? null : R(p.id);
+    const lab = tree.querySelector(`.on-label[data-for="${p.id}"]`);
+    if (p.layout === 'row') {
+      const ts = ch.map(topOf).filter(Boolean); if (!ts.length) return;
+      const y = Math.min(...ts.map(t => t.y)) - 15, xs = ts.map(t => t.x);
+      if (pr) { L(pr.cx, pr.b, pr.cx, y); xs.push(pr.cx); }
+      if (Math.max(...xs) - Math.min(...xs) > 1) L(Math.min(...xs), y, Math.max(...xs), y);
+      ts.forEach(t => { L(t.x, y, t.x, t.y); A(t.x, t.y, 'd'); });
+      if (!pr) entry.set(p.id, { x: (Math.min(...xs) + Math.max(...xs)) / 2, y });
+      if (lab && pr) { lab.style.left = (pr.cx - lab.offsetWidth - 6) + 'px'; lab.style.top = (pr.b + 3) + 'px'; }
+      return;
+    }
+    const rs = ch.map(c => R(c.id)).filter(Boolean); if (!rs.length) return;
+    const x = Math.min(...rs.map(r => r.l)) - 16, last = rs[rs.length - 1].cy;
+    if (pr && x < pr.l) { L(pr.l, pr.cy, x, pr.cy); L(x, pr.cy, x, last); } else L(x, pr ? pr.b : rs[0].cy, x, last);
+    rs.forEach(r => { L(x, r.cy, r.l, r.cy); A(r.l, r.cy, 'r'); });
+    if (!pr) entry.set(p.id, { x, y: rs[0].t });
+    if (lab && pr) { lab.style.left = (x + 6) + 'px'; lab.style.top = (pr.b + 2) + 'px'; }
+  }
+  roots.forEach(draw);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'oc-lines'); svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('width', tree.scrollWidth); svg.setAttribute('height', tree.scrollHeight);
+  svg.innerHTML = `<path d="${d.join('')}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>${tips.map(t => `<polygon points="${t}" fill="currentColor"/>`).join('')}`;
+  tree.prepend(svg);
+}
+// Draw the lines, then shrink the chart so it fits its container (and a height limit, if set)
 function fitOrgChart(root = document) {
   root.querySelectorAll('.tree-fit').forEach(w => {
     const t = w.firstElementChild; if (!t) return;
     t.style.zoom = 1;
-    const need = t.scrollWidth, have = w.clientWidth;
+    ocDraw(t);
+    const need = t.scrollWidth, have = w.clientWidth; if (!have) return;
     let z = need > have ? have / need : 1;
     const maxH = Number(w.dataset.maxh || 0);
     if (maxH && t.scrollHeight * z > maxH) z = maxH / t.scrollHeight;
+    z = Math.max(z, Number(w.dataset.minz || 0));
     t.style.zoom = z.toFixed(3);
   });
 }
 window.addEventListener('resize', () => fitOrgChart());
+if (document.fonts) document.fonts.ready.then(() => fitOrgChart());
 // People a person manages: their own reports, looking through connectors and team headings
 function directReports(team, id) {
   const out = [];

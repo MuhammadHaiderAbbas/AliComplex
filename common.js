@@ -17,7 +17,7 @@ const HOSPITAL = {
   opd_note: 'Monday – Saturday (timings vary by doctor)',
   website: 'https://alimedicalcomplex.health/',
   legal_name: 'Ali Medical Complex',
-  signatory_name: 'Dr. Shahid Javed Ch.',
+  signatory_name: 'Asst. Prof. Dr. Malik Mehboob Qadir',
   signatory_title: 'Director',
   provisional_note: '',
   announcement: ''
@@ -79,20 +79,20 @@ const isBookable = d => Object.keys(d.schedule || {}).length > 0;
 const SPECIALTIES = [
   { key: 'Diabetes & Hormone', name: 'Diabetes & Hormones', icon: 'drop', short: 'Diabetes (including in pregnancy), thyroid, hormonal disorders, infertility, obesity and puberty problems.',
     conditions: ['Diabetes and its complications', 'Diabetes during pregnancy', 'Thyroid disorders', 'Deficiency or excess of hormones', 'Male and female infertility', 'Obesity and related problems', 'Excessive facial and body hair', 'Early or delayed puberty', 'Hormonal problems in children', 'Menstrual and reproductive hormonal problems'] },
-  { key: 'Ophthalmologist', name: 'Eye Care', icon: 'eye', short: 'Eye check-ups, vision problems, eye infections, cataract and glaucoma assessment.',
-    conditions: ['Blurred or weak vision', 'Red, itchy or watery eyes', 'Eye infections and allergies', 'Cataract assessment', 'Glaucoma screening', 'Diabetic eye check-ups'] },
+  { key: 'Pediatrician', name: 'Pediatrics', icon: 'baby', short: 'Newborn care, vaccination, child nutrition, growth and childhood illnesses.',
+    conditions: ['Newborn check-ups', 'Vaccination schedule', 'Fever, cough, diarrhoea and infections', 'Growth and development concerns', 'Child nutrition and feeding advice', 'Asthma and allergies in children'] },
   { key: 'ENT Specialist', name: 'ENT (Ear, Nose & Throat)', icon: 'ear', short: 'Ear, nose, throat and sinus problems in adults and children.',
     conditions: ['Ear pain, discharge and wax', 'Hearing problems', 'Sinusitis and nasal blockage', 'Tonsils and sore throat', 'Allergic rhinitis', 'Voice and swallowing problems'] },
   { key: 'Cardiologist', name: 'Cardiology', icon: 'heart', short: 'Heart health, chest pain, blood pressure and cholesterol.',
     conditions: ['Chest pain and palpitations', 'High blood pressure', 'High cholesterol', 'Heart failure follow-up', 'Shortness of breath', 'Heart check-ups before surgery'] },
+  { key: 'Nephrologist', name: 'Nephrology (Kidney)', icon: 'kidney', short: 'Kidney disease, kidney stones, and kidney problems from diabetes or high blood pressure.',
+    conditions: ['Chronic kidney disease', 'Kidney stones', 'Kidney problems from diabetes', 'Kidney problems from high blood pressure', 'Swelling of feet and face', 'Dialysis advice and follow-up'] },
   { key: 'Gynecologist', name: 'Gynecology & Obstetrics', icon: 'pregnant', short: 'Pregnancy care and women’s health at every age.',
     conditions: ['Antenatal (pregnancy) check-ups', 'Irregular or painful periods', 'PCOS', 'Infertility consultation', 'Family planning', 'Menopause problems'] },
-  { key: 'Dermatologist', name: 'Dermatology', icon: 'skin', short: 'Skin, hair and nail problems.',
-    conditions: ['Acne and scars', 'Eczema and allergies', 'Fungal infections', 'Hair fall', 'Pigmentation and melasma', 'Psoriasis'] },
-  { key: 'Pediatrician', name: 'Pediatrics', icon: 'baby', short: 'Newborn care, vaccination, child nutrition, growth and childhood illnesses.',
-    conditions: ['Newborn check-ups', 'Vaccination schedule', 'Fever, cough, diarrhoea and infections', 'Growth and development concerns', 'Child nutrition and feeding advice', 'Asthma and allergies in children'] },
   { key: 'Dentist', name: 'Dental Care', icon: 'tooth', short: 'Check-ups, fillings, extractions and gum care.',
     conditions: ['Toothache and cavities', 'Fillings', 'Tooth extraction', 'Scaling and gum problems', 'Children’s dental care', 'Bad breath'] },
+  { key: 'Medical Officer', name: 'General OPD', icon: 'stethoscope', short: 'Check-ups and treatment for common illnesses, with referral to the right specialist.',
+    conditions: ['Fever, cough and flu', 'Stomach upset and diarrhoea', 'Blood pressure and sugar checks', 'General check-ups', 'Minor injuries and dressings', 'Referral to a specialist'] },
   { key: 'Physiotherapist', name: 'Physiotherapy', icon: 'activity', short: 'Rehabilitation for pain, injuries, stroke and after surgery.',
     conditions: ['Back and neck pain', 'Knee and joint pain', 'Sports injuries', 'Stroke rehabilitation', 'Frozen shoulder', 'Rehab after fractures and surgery'] },
   { key: 'Nutritionist', name: 'Nutrition & Diet', icon: 'apple', short: 'Diet plans for weight, diabetes, pregnancy and children.',
@@ -126,6 +126,7 @@ async function rpc(fn, args = {}) {
 
 // ---------- icons (simple line icons, 24x24) ----------
 const ICON_PATHS = {
+  kidney: '<path d="M9.5 3.5C6 3.5 4 6.6 4 10.5S5.6 20.5 9 20.5c2.6 0 3-2.2 2.2-4.2-.6-1.5-.4-2.6.8-3.3 1.2-.7 1.2-2.4 0-3.1-1-.6-1.2-1.6-.8-2.8.5-1.8-.4-3.6-1.7-3.6z"/><path d="M14.5 3.5C18 3.5 20 6.6 20 10.5s-1.6 10-5 10" opacity=".55"/><path d="M12 12h3"/>',
   eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   ear: '<path d="M6 8.5a6 6 0 1 1 12 0c0 6-6 6-6 10a3.5 3.5 0 0 1-7 0"/><path d="M15 8.5a3 3 0 0 0-6 0c0 2 2 2.5 2 4.5"/>',
   heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/><path d="M3.5 12h4l2-3 3 6 2-3h6"/>',

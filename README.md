@@ -12,7 +12,7 @@ Runs completely free: the pages are hosted on GitHub Pages and bookings are stor
 |---|---|
 | `index.html` | Home: quick actions, specialties, doctors, why us, patient reviews |
 | `about.html` | About the hospital, values, facilities |
-| `team.html` | Organisation chart (edited in the staff panel) |
+| `team.html` | Organisation chart, drawn like the hospital's own chart; prints on one A4 landscape page |
 | `verify.html` | Anyone can check a payslip or letter is genuine using its verification code |
 | `letterhead.html` | Blank printable A4 letterhead (print or save as PDF) |
 | `doctors.html` | All doctors with search, specialty filter and "available today" |
@@ -32,6 +32,13 @@ Runs completely free: the pages are hosted on GitHub Pages and bookings are stor
 - **Enquiries:** messages from the contact form; reply on WhatsApp; mark read/replied; delete.
 - **Reviews:** approve or hide patient reviews before they show on the site.
 - **Settings:** announcement banner, phone numbers, WhatsApp number, email, Facebook, OPD text; booking alerts; change password.
+
+## One person, one record (linked sections)
+Each person is typed once. A box on the **Org Chart** can be linked to a **doctor profile** (Doctors → Edit → "Person on the org chart") and to a **payroll record** (Payroll → Employees → Edit → "Person on the org chart").
+- Change a name on the chart, the doctor profile or the employee record and the other two change with it. Designations stay in step between the chart and payroll; photos between the chart and the doctor profile.
+- Draft payslips pick up the new name and designation straight away. Issued payslips and letters never change.
+- The default letter signatory follows the person at the top of the chart.
+- The Org Chart tab shows a live preview, which records each person is linked to, and a one-page print button.
 
 ## Payroll, payslips and letters (staff panel, separate payroll password)
 - **Org Chart tab:** add, edit, move or hide people; who reports to whom. Shown on the website and used in reference letters.

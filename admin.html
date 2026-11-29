@@ -7,7 +7,7 @@
   <title>Staff Panel | Ali Medical Complex</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="brand/logo-horizontal.svg">
-  <link rel="stylesheet" href="styles.css?v=202611231059">
+  <link rel="stylesheet" href="styles.css?v=202611291020">
   <style>
     body { background: var(--bg-soft); }
     .admin-bar { background: var(--primary-dark); color: #fff; }
@@ -141,7 +141,7 @@
       </div>
       <div class="table-wrap">
         <table class="data">
-          <thead><tr><th>Name</th><th>Specialty</th><th>Fee</th><th>Timings</th><th>Shown</th><th></th></tr></thead>
+          <thead><tr><th>Name</th><th>Specialty</th><th>Fee</th><th>Timings</th><th>Org chart</th><th>Shown</th><th></th></tr></thead>
           <tbody id="doc-rows"></tbody>
         </table>
       </div>
@@ -154,9 +154,10 @@
             <input type="file" accept="image/*" class="photo-input">
             <p class="muted small" style="margin:4px 0 0">Square crop, resized automatically. Saved as soon as you choose it. <a href="#" class="photo-remove">Remove photo</a></p></div>
         </div>
+        <div class="field"><label>Person on the org chart <span class="muted" style="font-weight:400">(links this profile to the chart and payroll: name and photo stay the same everywhere)</span></label><select name="team_id"></select></div>
         <div class="row">
           <div class="field"><label>Name *</label><input name="name" required></div>
-          <div class="field"><label>Specialty *</label><input name="specialty" required list="spec-list"><datalist id="spec-list"><option>Endocrinologist</option><option>Pediatrician</option><option>Psychologist</option><option>Internal Medicine Specialist</option><option>General Physician</option><option>Gynecologist</option></datalist></div>
+          <div class="field"><label>Specialty *</label><input name="specialty" required list="spec-list"><datalist id="spec-list"></datalist></div>
         </div>
         <div class="row3">
           <div class="field"><label>Title</label><input name="title" placeholder="e.g. Assistant Professor"></div>
@@ -205,10 +206,15 @@
         <h3 style="margin:0">Organisation chart</h3>
         <span class="actions-row" style="margin:0"><a class="btn small outline" href="team.html" target="_blank">View on website ↗</a><button class="btn small" onclick="editTeam()">+ Add person</button></span>
       </div>
-      <p class="muted small">Shown on the website’s “Our Team” page and used in reference letters (who reports to whom).</p>
-      <div class="table-wrap"><table class="data"><thead><tr><th>Name</th><th>Role</th><th>Group</th><th>Reports to</th><th>On site</th><th></th></tr></thead><tbody id="team-rows"></tbody></table></div>
+      <p class="muted small">Shown on the website’s “Our Team” page and used in reference letters (who reports to whom). Each person can be linked to a doctor profile and a payroll record, so a name is typed once and changes everywhere.</p>
+      <div class="card" style="padding:14px;margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><b>Preview</b><button class="btn small outline" type="button" onclick="printChart()">Print chart (one page)</button></div>
+        <div id="team-chart"></div>
+      </div>
+      <div class="table-wrap"><table class="data"><thead><tr><th>Name</th><th>Role</th><th>Group</th><th>Reports to</th><th>Linked to</th><th>On site</th><th></th></tr></thead><tbody id="team-rows"></tbody></table></div>
       <form id="team-form" class="card hidden" style="margin-top:20px">
         <h3 id="team-form-title">Edit person</h3>
+        <p class="muted small" id="team-links" style="margin-top:-4px"></p>
         <div class="photo-field" data-kind="team">
           <div class="photo-prev"></div>
           <div><label>Profile photo</label>
@@ -324,7 +330,7 @@
           <div class="row3">
             <div class="field"><label>Employment type</label><select name="employment_type"><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Visiting</option></select></div>
             <div class="field"><label>Hours per week</label><input name="hours_per_week" type="number" min="1" max="84"></div>
-            <div class="field"><label>Position on org chart</label><select name="team_id"></select></div>
+            <div class="field"><label>Person on the org chart <span class="muted" style="font-weight:400">(name &amp; designation stay in step)</span></label><select name="team_id"></select></div>
           </div>
           <div class="row3">
             <div class="field"><label>Basic salary (monthly, PKR)</label><input name="basic" type="number" min="0"></div>
@@ -407,7 +413,7 @@
               <div class="field"><label>Business address</label><input name="address"></div>
               <div class="field"><label>Immediate supervisor (name and position)</label><input name="supervisor"></div>
               <div class="field"><label>Positions / functions managed</label><textarea name="manages" rows="2"></textarea></div>
-              <div class="field"><label>Clinical governance retained by (optional)</label><input name="clinical_lead" placeholder="e.g. Dr. Sarfaraz Ch., Head of Clinical Services"></div>
+              <div class="field"><label>Clinical governance retained by (optional)</label><input name="clinical_lead" placeholder="e.g. Dr. Nouman Mughal, Head of Clinical Services"></div>
               <div class="field"><label>Duties actually performed (one per line)</label><textarea name="duties" rows="8"></textarea></div>
               <label class="check"><input type="checkbox" name="attach_chart" checked> Attach organisation chart as a second page</label>
             </div>
@@ -515,8 +521,8 @@
 </div>
 
 <div id="print-area"></div>
-<script src="common.js?v=202611231059"></script>
-<script src="docs.js?v=202611231059"></script>
+<script src="common.js?v=202611291020"></script>
+<script src="docs.js?v=202611291020"></script>
 <script>
 const $ = id => document.getElementById(id);
 const SITE_KEYS = ['announcement', 'phone1', 'phone2', 'whatsapp', 'email', 'facebook', 'opd_note', 'legal_name', 'website', 'signatory_name', 'signatory_title', 'provisional_note'];
@@ -684,15 +690,28 @@ $('csv').onclick = () => {
   a.download = `appointments-${$('f-from').value || 'all'}-${$('f-to').value || 'all'}.csv`; a.click();
 };
 
+// ----- links between org chart, doctor profiles and payroll -----
+function linkChip(teamId) {
+  const t = team.find(x => x.id === teamId);
+  return t ? `<span class="pill green" title="Linked to the org chart">🔗 ${esc(t.role || 'On chart')}</span>` : '<span class="muted small">Not linked</span>';
+}
+function teamLinks(t) {
+  const out = [];
+  if (t.doctor_id) out.push(`<a href="#" class="pill" onclick="openDoctor(${t.doctor_id});return false" title="Doctor profile on the website">Doctor profile${t.doctor_active === false ? ' (hidden)' : ''}</a>`);
+  if (t.employee_code) out.push(`<span class="pill" title="Payroll record">Payroll ${esc(t.employee_code)}</span>`);
+  return out.join(' ') || (isPerson(t) ? '<span class="muted small">—</span>' : '');
+}
+function openDoctor(id) { document.querySelector('.tabs button[data-tab=doctors]').click(); setTimeout(() => editDoctor(id), 400); }
+
 // ----- doctors -----
 async function loadDoctors() {
-  doctors = await aapi('amc_admin_doctors');
+  [doctors, team] = await Promise.all([aapi('amc_admin_doctors'), aapi('amc_admin_team')]);
   const opts = doctors.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('');
   $('f-doctor').innerHTML = '<option value="">All doctors</option>' + opts;
   $('l-doc').innerHTML = opts;
   $('doc-rows').innerHTML = doctors.map(d => `<tr>
     <td><b>${esc(d.name)}</b></td><td>${esc(d.specialty)}</td><td>${d.fee ? 'Rs. ' + d.fee.toLocaleString() : '–'}</td>
-    <td style="max-width:280px">${esc(scheduleText(d.schedule))}</td><td>${d.active ? 'Yes' : 'No'}</td>
+    <td style="max-width:280px">${esc(scheduleText(d.schedule))}</td><td>${linkChip(d.team_id)}</td><td>${d.active ? 'Yes' : 'No'}</td>
     <td><button class="btn small outline" onclick="editDoctor(${d.id})">Edit</button></td></tr>`).join('');
 }
 function editDoctor(id) {
@@ -701,6 +720,10 @@ function editDoctor(id) {
   $('doc-form-title').textContent = id ? 'Edit ' + d.name : 'Add Doctor';
   const f = $('doc-form');
   ['name', 'specialty', 'title', 'experience', 'fee', 'qualifications', 'bio', 'slot_minutes', 'sort_order', 'conditions'].forEach(k => f.elements[k].value = d[k] ?? '');
+  const taken = new Set(doctors.filter(x => x.id !== id && x.team_id).map(x => x.team_id));
+  f.elements.team_id.innerHTML = '<option value="">— Not on the org chart —</option>' + team.filter(t => isPerson(t) && !taken.has(t.id))
+    .map(t => `<option value="${t.id}" ${t.id === d.team_id ? 'selected' : ''}>${esc(t.name)}${t.role ? ' – ' + esc(t.role) : ''}</option>`).join('');
+  $('spec-list').innerHTML = [...new Set(SPECIALTIES.filter(x => x.key).map(x => x.key).concat(doctors.map(x => x.specialty)))].map(v => `<option>${esc(v)}</option>`).join('');
   f.elements.active.value = d.active ? '1' : '0';
   setPhotoField(f, 'doctor', id || null, d);
   $('sched').innerHTML = DAY_ORDER.map(day => `<b>${DAY_NAMES[day]}</b>
@@ -712,7 +735,7 @@ function editDoctor(id) {
 $('doc-form').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, body = {};
-  ['name', 'specialty', 'title', 'experience', 'fee', 'qualifications', 'bio', 'slot_minutes', 'sort_order'].forEach(k => body[k] = f.elements[k].value);
+  ['name', 'specialty', 'title', 'experience', 'fee', 'qualifications', 'bio', 'slot_minutes', 'sort_order', 'team_id'].forEach(k => body[k] = f.elements[k].value);
   body.active = f.elements.active.value === '1';
   body.schedule = {};
   DAY_ORDER.forEach(day => {
@@ -722,7 +745,7 @@ $('doc-form').addEventListener('submit', async e => {
   try {
     const id = await aapi('amc_admin_save_doctor', { p_id: editingId, p: body });
     await aapi('amc_admin_save_doctor_conditions', { p_id: Number(id) || editingId, p_conditions: f.elements.conditions.value });
-    flash('Doctor saved.'); f.classList.add('hidden'); loadDoctors(); }
+    flash('Doctor saved. Linked records updated too.'); f.classList.add('hidden'); loadDoctors(); }
   catch (err) { flash(err.message, 'error'); }
 });
 
@@ -915,6 +938,10 @@ function printDocs(html) {
 }
 
 // ===== org chart =====
+function printChart() {
+  printDocs(letterheadHTML(`<div class="doc-title">ORGANISATION CHART</div>${orgChartHTML(team.filter(t => t.show_on_site)).replace('class="tree-fit', 'data-maxh="470" class="tree-fit')}`)
+    .replace('<div class="lh-page" data-no-tr>', '<div class="lh-page chart-page" data-no-tr>'));
+}
 let team = [];
 async function loadTeam() {
   team = await aapi('amc_admin_team');
@@ -923,10 +950,12 @@ async function loadTeam() {
   const walk = (p, depth) => { rows.push([p, depth]); kids(p.id).forEach(k => walk(k, depth + 1)); };
   team.filter(t => t.parent_id == null || !ids.has(t.parent_id)).forEach(r => walk(r, 0));
   const name = id => (team.find(t => t.id === id) || {}).name || '—';
+  $('team-chart').innerHTML = orgChartHTML(team.filter(t => t.show_on_site), { scroll: true, minZoom: 0.5 });
+  fitOrgChart($('team-chart'));
   $('team-rows').innerHTML = rows.map(([t, d]) => `<tr>
     <td style="padding-left:${12 + d * 22}px">${d ? '└ ' : ''}<b>${esc(t.name)}</b>${t.qualification ? `<div class="muted small" style="padding-left:${d ? 16 : 0}px">${esc(t.qualification)}</div>` : ''}</td>
     <td>${esc(t.role)}</td><td>${t.grp === 'junction' ? '<span class="muted">Connector</span>' : esc(GRP_LABEL[t.grp] || 'Heading')}</td><td>${t.parent_id ? esc(name(t.parent_id)) : '—'}</td>
-    <td>${t.show_on_site ? 'Yes' : 'No'}</td><td><button class="btn small outline" onclick="editTeam(${t.id})">Edit</button></td></tr>`).join('');
+    <td>${teamLinks(t)}</td><td>${t.show_on_site ? 'Yes' : 'No'}</td><td><button class="btn small outline" onclick="editTeam(${t.id})">Edit</button></td></tr>`).join('');
 }
 let teamEditing = null;
 function editTeam(id) {
@@ -939,6 +968,7 @@ function editTeam(id) {
   f.elements.parent_id.innerHTML = '<option value="">— Nobody (top of chart) —</option>' + team.filter(x => x.id !== id)
     .map(x => `<option value="${x.id}" ${x.id === t.parent_id ? 'selected' : ''}>${esc(x.name)}${x.role ? ' – ' + esc(x.role) : ''}</option>`).join('');
   $('team-del').classList.toggle('hidden', !id);
+  $('team-links').innerHTML = id && (t.doctor_id || t.employee_code) ? `Linked to: ${teamLinks(t)}. Changing the name, role or photo here updates these too.` : (id && isPerson(t) ? 'Not linked to a doctor profile or payroll record yet. Link it from Doctors (Edit) or Payroll → Employees (Edit).' : '');
   setPhotoField(f, 'team', id || null, t);
   f.classList.remove('hidden'); f.scrollIntoView({ behavior: 'smooth' });
 }
@@ -947,7 +977,7 @@ $('team-form').addEventListener('submit', async e => {
   const f = e.target, p = {};
   ['name', 'role', 'qualification', 'grp', 'parent_id', 'sort_order', 'layout', 'child_label'].forEach(k => p[k] = f.elements[k].value);
   p.show_on_site = f.elements.show_on_site.value === '1';
-  try { await aapi('amc_admin_save_team', { p_id: teamEditing, p }); flash('Saved.'); f.classList.add('hidden'); loadTeam(); } catch (err) { flash(err.message, 'error'); }
+  try { await aapi('amc_admin_save_team', { p_id: teamEditing, p }); flash('Saved. Linked doctor profile and payroll record updated too.'); f.classList.add('hidden'); loadTeam(); loadDoctors(); } catch (err) { flash(err.message, 'error'); }
 });
 $('team-del').onclick = async () => {
   if (!confirm('Remove this person from the chart? Anyone reporting to them will move up one level.')) return;
@@ -1122,7 +1152,7 @@ async function loadEmps() {
   emps = await aapi('amc_office_employees');
   if (!team.length) team = await aapi('amc_admin_team');
   $('e-rows').innerHTML = emps.map(e => `<tr style="${e.active ? '' : 'opacity:.55'}">
-    <td>${esc(e.emp_code)}</td><td><b>${esc(e.name)}</b></td><td>${esc(e.designation)}</td><td>${esc(e.department)}</td>
+    <td>${esc(e.emp_code)}</td><td><b>${esc(e.name)}</b>${e.team_id ? ' <span title="Linked to the org chart">🔗</span>' : ''}</td><td>${esc(e.designation)}</td><td>${esc(e.department)}</td>
     <td class="num">${e.basic ? money(e.basic) : '<span class="pill red">not set</span>'}</td><td class="num">${money((e.allowances || []).reduce((t, a) => t + Number(a.amount || 0), 0))}</td>
     <td>${Number(e.pf_percent)}</td><td>${e.tax_mode === 'auto' ? 'Slabs' : e.tax_mode === 'manual' ? 'Rs. ' + money(e.tax_manual) : 'None'}</td><td>${e.active ? 'Yes' : 'No'}</td>
     <td><button class="btn small outline" onclick="editEmp(${e.id})">Edit</button></td></tr>`).join('');
@@ -1137,7 +1167,8 @@ function editEmp(id) {
   ['emp_code', 'name', 'designation', 'department', 'cnic', 'phone', 'join_date', 'leave_date', 'employment_type', 'hours_per_week', 'bank_account', 'basic', 'pf_percent', 'tax_mode', 'tax_manual', 'bps', 'stage']
     .forEach(k => f.elements[k].value = e[k] ?? '');
   f.elements.active.value = e.active ? '1' : '0';
-  f.elements.team_id.innerHTML = '<option value="">— Not on chart —</option>' + team.filter(isPerson).map(t => `<option value="${t.id}" ${t.id === e.team_id ? 'selected' : ''}>${esc(t.name)} – ${esc(t.role)}</option>`).join('');
+  const takenE = new Set(emps.filter(x => x.id !== id && x.team_id).map(x => x.team_id));
+  f.elements.team_id.innerHTML = '<option value="">— Not on chart —</option>' + team.filter(t => isPerson(t) && !takenE.has(t.id)).map(t => `<option value="${t.id}" ${t.id === e.team_id ? 'selected' : ''}>${esc(t.name)} – ${esc(t.role)}</option>`).join('');
   $('allow-rows').innerHTML = (e.allowances || []).map(a => lineRow('allow-line', a)).join('');
   f.classList.remove('hidden'); f.scrollIntoView({ behavior: 'smooth' });
 }
@@ -1148,7 +1179,7 @@ $('emp-form').addEventListener('submit', async ev => {
     .forEach(k => p[k] = f.elements[k].value);
   p.active = f.elements.active.value === '1';
   p.allowances = readLines('allow-line').filter(a => a.amount);
-  try { await aapi('amc_office_save_employee', { p_id: empEditing, p }); flash('Employee saved.'); f.classList.add('hidden'); loadEmps(); } catch (err) { flash(err.message, 'error'); }
+  try { await aapi('amc_office_save_employee', { p_id: empEditing, p }); flash('Employee saved. Linked org chart and doctor profile updated too.'); f.classList.add('hidden'); team = await aapi('amc_admin_team'); loadEmps(); } catch (err) { flash(err.message, 'error'); }
 });
 
 // tax & PF settings
@@ -1197,7 +1228,7 @@ async function letterPages(kind, d, ref, code, status) {
   let html = kind === 'reference' ? referenceLetterHTML(d, ref, code, status) : generalLetterHTML(d, ref, code, status);
   if (kind === 'reference' && d.attach_chart) {
     const list = await rpc('amc_team');
-    html += letterheadHTML(`<div class="doc-title">ORGANISATION CHART</div>${orgChartHTML(list, { list: false }).replace('class="tree-fit"', 'class="tree-fit" data-maxh="880"')}
+    html += letterheadHTML(`<div class="doc-title">ORGANISATION CHART</div>${orgChartHTML(list, { sign: false }).replace('class="tree-fit', 'data-maxh="440" class="tree-fit')}
       <div class="chart-sign"><div><div class="sign-line"></div><b>${esc(d.sign_name || HOSPITAL.signatory_name || '')}</b><br>${esc(d.sign_title || HOSPITAL.signatory_title || '')}</div></div>
       <p class="fine">Attachment to letter ${esc(ref || '')}</p>`, { footer: verifyFooter(ref, code) })
       .replace('<div class="lh-page" data-no-tr>', '<div class="lh-page chart-page" data-no-tr>');
