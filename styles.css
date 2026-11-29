@@ -853,3 +853,22 @@ table.ps td.blank { vertical-align: bottom; }
 #team-rows .pill { white-space: nowrap; display: inline-block; margin: 1px 0; }
 #reg-rows tr.sel td { background: var(--primary-light, #e8f1fc); }
 .pill.main-doc { background: #fff4d6; color: #8a5a00; border: 1px solid #f1d58a; font-weight: 700; }
+/* ===== Org chart formatting (v12): colour by level, even widths ===== */
+.ob { border: 1px solid rgba(11,31,77,.18); }
+.ob.lv0 { background: linear-gradient(180deg, #1f4f9a 0%, #0d2b5c 100%); color: #fff; border-color: #0b2350; }
+.ob.lv1 { background: linear-gradient(180deg, #2f86da 0%, #1257b8 100%); color: #fff; border-color: #0f4a9c; }
+.ob.lv2 { background: linear-gradient(180deg, #33a0e6 0%, #1673c2 100%); color: #fff; border-color: #135fa3; }
+.ob.lv3 { background: linear-gradient(180deg, #a3def9 0%, #5bb6ec 100%); color: var(--oc-ink); }
+.ob.lv0 small, .ob.lv1 small, .ob.lv2 small { opacity: .92; }
+.ob.lv0 .ob-r, .ob.lv1 .ob-r, .ob.lv2 .ob-r { color: #e3f1ff; }
+.ob.lv0 { min-width: 380px; padding: 9px 22px 10px; }
+.ob.lv0 b { font-size: 21px; letter-spacing: .1px; }
+.ob .ob-r { opacity: .95; }
+/* even widths: lists, side column and small rows line up */
+.on-kids.k-column > .on > .ob { width: 210px; min-width: 210px; }
+.rail-i > .on > .ob { width: 230px; min-width: 230px; }
+.rail-i .on-kids.k-row > .on > .ob:not(.sm) { width: 230px; }
+.ob.sm { width: 118px; text-align: center; padding: 5px 6px 6px; }
+.on-kids.k-column > .on-row > .on-kids.k-row .ob.sm { width: 84px; }
+.ob.sm b { font-size: 12.5px; }
+.rail-h > .ob, .rail-h > .on > .ob { min-width: 170px; }

@@ -175,12 +175,14 @@ function orgTree(list) {
   return { roots, kids };
 }
 // one box: leaders show their designation above the name, everyone else below it
-function ocBox(p, depth, small) {
+function ocBox(p, depth, small, isHead) {
   if (p.grp === 'junction') return '';
-  if (p.grp === 'group') return `<div class="ob grp" data-oc="${p.id}"><b>${esc(p.name)}</b></div>`;
+  if (p.grp === 'group') return `<div class="ob grp lv2" data-oc="${p.id}"><b>${esc(p.name)}</b></div>`;
   const top = depth < 2 || /^head of/i.test(p.role || '');
+  // colour by level: director, manager, heads of a team, everyone else
+  const lv = depth === 0 ? 'lv0' : depth === 1 ? 'lv1' : isHead ? 'lv2' : 'lv3';
   const role = p.role ? `<span class="ob-r">${esc(p.role)}</span>` : '', q = p.qualification ? `<small>${esc(p.qualification)}</small>` : '';
-  return `<div class="ob ${depth < 2 ? 'xl' : ''} ${top ? 'top' : ''} ${small ? 'sm' : ''}" data-oc="${p.id}">${top ? role : ''}<b>${esc(p.name)}</b>${top ? '' : role}${q}</div>`;
+  return `<div class="ob ${lv} ${depth < 2 ? 'xl' : ''} ${top ? 'top' : ''} ${small ? 'sm' : ''}" data-oc="${p.id}">${top ? role : ''}<b>${esc(p.name)}</b>${top ? '' : role}${q}</div>`;
 }
 function ocKids(p, ch, kids, depth) {
   const lay = ['row', 'column', 'stack'].includes(p.layout) ? p.layout : 'column';
@@ -189,7 +191,7 @@ function ocKids(p, ch, kids, depth) {
   return `${label}<div class="on-kids k-${lay} ${label ? 'lbl' : ''}">${ch.map(c => ocNode(c, kids, depth + 1, small && !kids(c).length)).join('')}</div>`;
 }
 function ocNode(p, kids, depth = 0, small = false) {
-  const ch = kids(p), box = ocBox(p, depth, small);
+  const ch = kids(p), box = ocBox(p, depth, small, ch.length > 0);
   if (!ch.length) return `<div class="on">${box}</div>`;
   if (p.layout === 'rail') {
     const [top, ...rest] = ch;
@@ -198,7 +200,7 @@ function ocNode(p, kids, depth = 0, small = false) {
     const [first, ...others] = heads, n = Math.max(heads.length, 2);
     const fk = first ? kids(first) : [];
     return `<div class="on on-rail" data-rail="${p.id}">${box}<div class="rail-g" style="grid-template-columns:repeat(${n},auto)">
-      ${first ? `<div class="rail-h first">${ocBox(first, depth + 1)}</div>` : ''}
+      ${first ? `<div class="rail-h first">${ocBox(first, depth + 1, false, fk.length > 0)}</div>` : ''}
       ${others.map(o => `<div class="rail-h">${ocNode(o, kids, depth + 1)}</div>`).join('')}
       <div class="rail-l">${fk.length ? ocKids(first, fk, kids, depth + 1) : ''}</div>
       <div class="rail-r" style="grid-column:2 / span ${n - 1}">${items.map(c => `<div class="rail-i">${ocNode(c, kids, depth + 1)}</div>`).join('')}</div>
@@ -276,7 +278,7 @@ function ocDraw(tree) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('class', 'oc-lines'); svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('width', tree.scrollWidth); svg.setAttribute('height', tree.scrollHeight);
-  svg.innerHTML = `<path d="${d.join('')}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>${tips.map(t => `<polygon points="${t}" fill="currentColor"/>`).join('')}`;
+  svg.innerHTML = `<path d="${d.join('')}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>${tips.map(t => `<polygon points="${t}" fill="currentColor"/>`).join('')}`;
   tree.prepend(svg);
 }
 // Draw the lines, then shrink the chart so it fits its container (and a height limit, if set)
