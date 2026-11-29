@@ -7,7 +7,7 @@
   <title>Staff Panel | Ali Medical Complex</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="brand/logo-horizontal.svg">
-  <link rel="stylesheet" href="styles.css?v=202611291020">
+  <link rel="stylesheet" href="styles.css?v=202611291903">
   <style>
     body { background: var(--bg-soft); }
     .admin-bar { background: var(--primary-dark); color: #fff; }
@@ -269,9 +269,32 @@
       </div>
 
       <div id="sub-slips">
-        <div class="filters" style="grid-template-columns:200px auto auto auto 1fr;align-items:end">
-          <div><label for="p-period">Salary month</label><input type="month" id="p-period"></div>
-          <button class="btn small" id="p-gen">Create drafts for all employees</button>
+        <div class="card" style="margin-bottom:16px">
+          <h3 style="margin-top:0">How payslips work</h3>
+          <ol class="small" style="margin:0 0 12px;padding-left:20px;line-height:1.7">
+            <li><b>Employees:</b> enter each person’s joining date, salary and allowances. If pay changed over time, add the older pay under <i>Salary history</i>.</li>
+            <li><b>Create drafts:</b> pick a range of months below (for example June 2023 to last month) and create all drafts in one go. Each month uses the salary that applied then, the tax rates of its financial year, and only people who were working that month.</li>
+            <li><b>Check:</b> open a month in the register, edit any draft (overtime, leave, deductions).</li>
+            <li><b>Issue:</b> issue one payslip or the whole month. Issued payslips are locked, get a verification code and can be printed. To fix one, Void it and create it again.</li>
+          </ol>
+          <div class="filters" style="grid-template-columns:170px 170px auto auto auto;align-items:end;margin:0">
+            <div><label for="r-from">From month</label><input type="month" id="r-from" value="2023-06"></div>
+            <div><label for="r-to">To month</label><input type="month" id="r-to"></div>
+            <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="r-paid" checked> Only employees with a salary entered</label>
+            <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="r-refresh"> Re-calculate drafts that already exist</label>
+            <button class="btn small" id="r-gen">Create drafts for these months</button>
+          </div>
+          <p class="muted small" id="r-out" style="margin:8px 0 0"></p>
+        </div>
+        <details class="card" id="reg-card" open style="margin-bottom:16px">
+          <summary style="cursor:pointer"><b>Payroll register</b> <span class="muted small">— every month from June 2023. Click a month to open it.</span></summary>
+          <div class="table-wrap" style="margin-top:10px;max-height:360px;overflow:auto"><table class="data"><thead><tr><th>Month</th><th>Financial year</th><th class="num">Drafts</th><th class="num">Issued</th><th class="num">Voided</th><th class="num">Net total</th><th></th></tr></thead><tbody id="reg-rows"></tbody></table></div>
+        </details>
+        <div class="filters" style="grid-template-columns:200px auto auto auto auto auto 1fr;align-items:end">
+          <div><label for="p-period">Salary month</label><input type="month" id="p-period" min="2020-01"></div>
+          <button class="btn small" id="p-gen">Create drafts for this month</button>
+          <button class="btn small" id="p-issueall">✓ Issue all drafts</button>
+          <button class="btn small outline" id="p-delall">✕ Delete all drafts</button>
           <button class="btn small outline" id="p-csv">⬇ Export CSV</button>
           <button class="btn small outline" id="p-printall">🖨 Print all issued</button>
           <span></span>
@@ -345,6 +368,11 @@
           <b>Monthly allowances</b>
           <div id="allow-rows"></div>
           <button type="button" class="btn small outline" data-add="allow">+ Add allowance</button>
+          <div class="field" style="margin-top:14px;max-width:340px"><label>Current salary applies from (month)</label><input name="salary_from" type="month"><span class="muted small">Leave empty if this has always been the salary.</span></div>
+          <b>Salary history (earlier pay)</b>
+          <p class="muted small" style="margin:2px 0 6px">Add a row for each earlier salary, with the month it started. Back-dated payslips use the salary that applied in that month.</p>
+          <div id="hist-rows"></div>
+          <button type="button" class="btn small outline" id="hist-add">+ Add earlier salary</button>
           <div class="actions-row" style="margin-top:16px">
             <button class="btn" type="submit">Save</button>
             <button class="btn outline" type="button" onclick="$('emp-form').classList.add('hidden')">Close</button>
@@ -355,9 +383,11 @@
       <div id="sub-paycfg" class="hidden">
         <div class="grid cols-2" style="align-items:start">
           <form id="tax-form" class="card">
-            <h3>Withholding tax slabs (yearly income)</h3>
+            <h3>Withholding tax slabs (yearly income), by financial year</h3>
             <p class="muted small">Used when an employee’s tax is set to “Calculate”. Tax = fixed amount + rate × income above the previous limit. <b>Check these against the current Finance Act each July.</b> A medical allowance of up to 10% of basic salary is treated as tax-free.</p>
-            <div class="field"><label>Label</label><input name="tax_year_label"></div>
+            <div class="row"><div class="field"><label>Financial year (July–June)</label><select id="tax-fy"></select></div>
+              <div class="field"><label>Label</label><input name="tax_year_label"></div></div>
+            <p class="muted small" style="margin-top:-6px">Each year’s payslips use that year’s rates. A year with no rates uses the closest earlier year.</p>
             <table class="data" id="slab-table"><thead><tr><th>Income up to (PKR/year)</th><th>Fixed tax (PKR)</th><th>Rate %</th><th></th></tr></thead><tbody></tbody></table>
             <div class="actions-row"><button type="button" class="btn small outline" id="slab-add">+ Add slab</button></div>
             <div class="field" style="margin-top:14px"><label>Default Provident Fund % for new employees</label><input name="pf_default" type="number" min="0" max="50" step="0.01"></div>
@@ -449,6 +479,7 @@
           </div>
           <div class="field"><label>Facebook page link</label><input name="facebook" type="url" placeholder="https://facebook.com/…"></div>
           <div class="field"><label>OPD days text</label><input name="opd_note"></div>
+          <div class="field"><label>Main doctor <span class="muted" style="font-weight:400">(shown first and chosen by default on the website and in this panel)</span></label><select name="main_doctor_id"></select></div>
           <div class="field"><label>Provisional-timings notice <span class="muted" style="font-weight:400">(shown on doctor pages and booking; clear it once timings are confirmed)</span></label><input name="provisional_note" maxlength="300"></div>
           <h4 style="margin:18px 0 8px">Letterhead &amp; documents</h4>
           <div class="row">
@@ -521,11 +552,11 @@
 </div>
 
 <div id="print-area"></div>
-<script src="common.js?v=202611291020"></script>
-<script src="docs.js?v=202611291020"></script>
+<script src="common.js?v=202611291903"></script>
+<script src="docs.js?v=202611291903"></script>
 <script>
 const $ = id => document.getElementById(id);
-const SITE_KEYS = ['announcement', 'phone1', 'phone2', 'whatsapp', 'email', 'facebook', 'opd_note', 'legal_name', 'website', 'signatory_name', 'signatory_title', 'provisional_note'];
+const SITE_KEYS = ['announcement', 'phone1', 'phone2', 'whatsapp', 'email', 'facebook', 'opd_note', 'legal_name', 'website', 'signatory_name', 'signatory_title', 'provisional_note', 'main_doctor_id'];
 let token = null;
 try { token = sessionStorage.getItem('amc_token'); } catch {}
 let doctors = [], editingId = null, lastRows = [], today = todayPK();
@@ -705,12 +736,13 @@ function openDoctor(id) { document.querySelector('.tabs button[data-tab=doctors]
 
 // ----- doctors -----
 async function loadDoctors() {
-  [doctors, team] = await Promise.all([aapi('amc_admin_doctors'), aapi('amc_admin_team')]);
+  [doctors, team] = await Promise.all([aapi('amc_admin_doctors'), aapi('amc_admin_team'), loadSite()]);
+  doctors = mainFirst(doctors);
   const opts = doctors.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('');
   $('f-doctor').innerHTML = '<option value="">All doctors</option>' + opts;
   $('l-doc').innerHTML = opts;
   $('doc-rows').innerHTML = doctors.map(d => `<tr>
-    <td><b>${esc(d.name)}</b></td><td>${esc(d.specialty)}</td><td>${d.fee ? 'Rs. ' + d.fee.toLocaleString() : '–'}</td>
+    <td><b>${esc(d.name)}</b>${d.id === mainDoctorId() ? ' <span class="pill green">★ Main</span>' : ''}</td><td>${esc(d.specialty)}</td><td>${d.fee ? 'Rs. ' + d.fee.toLocaleString() : '–'}</td>
     <td style="max-width:280px">${esc(scheduleText(d.schedule))}</td><td>${linkChip(d.team_id)}</td><td>${d.active ? 'Yes' : 'No'}</td>
     <td><button class="btn small outline" onclick="editDoctor(${d.id})">Edit</button></td></tr>`).join('');
 }
@@ -816,15 +848,16 @@ $('rev-list').addEventListener('click', async e => {
 
 // ----- settings -----
 async function loadSettings() {
-  const s = await rpc('amc_site');
+  const [s, docs] = await Promise.all([rpc('amc_site'), doctors.length ? doctors : aapi('amc_admin_doctors')]);
   const f = $('site-form');
+  f.elements.main_doctor_id.innerHTML = '<option value="">— None —</option>' + docs.filter(d => d.active).map(d => `<option value="${d.id}">${esc(d.name)} – ${esc(d.specialty)}</option>`).join('');
   SITE_KEYS.forEach(k => f.elements[k].value = s[k] || '');
 }
 $('site-form').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, body = {};
   SITE_KEYS.forEach(k => body[k] = f.elements[k].value.trim());
-  try { await aapi('amc_admin_save_site', { p: body }); try { sessionStorage.removeItem('amc_site'); } catch {} flash('Settings saved. The website shows them right away.'); }
+  try { await aapi('amc_admin_save_site', { p: body }); try { sessionStorage.removeItem('amc_site'); } catch {} HOSPITAL.main_doctor_id = body.main_doctor_id; loadDoctors(); flash('Settings saved. The website shows them right away.'); }
   catch (err) { flash(err.message, 'error'); }
 });
 $('pw-form').addEventListener('submit', async e => {
@@ -1016,11 +1049,72 @@ document.querySelectorAll('#tab-payroll .sub').forEach(b => b.onclick = () => {
   ['slips', 'emps', 'paycfg'].forEach(k => $('sub-' + k).classList.toggle('hidden', k !== b.dataset.sub));
   ({ slips: loadSlips, emps: loadEmps, paycfg: loadPayCfg })[b.dataset.sub]();
 });
-async function loadPayroll() { if (!$('p-period').value) $('p-period').value = thisMonth(); await loadEmps(); await loadSlips(); }
+const lastMonth = () => { const [y, m] = thisMonth().split('-').map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`; };
+const monthsBetween = (a, b) => { const out = []; let [y, m] = a.split('-').map(Number); const [y2, m2] = b.split('-').map(Number);
+  while (y < y2 || (y === y2 && m <= m2)) { out.push(`${y}-${String(m).padStart(2, '0')}`); m++; if (m > 12) { m = 1; y++; } if (out.length > 600) break; } return out; };
+async function loadPayroll() {
+  if (!$('p-period').value) $('p-period').value = lastMonth();
+  if (!$('r-to').value) $('r-to').value = lastMonth();
+  if (!officeCfg?.tax_slabs_fy) officeCfg = await aapi('amc_office_settings');
+  await loadEmps(); await Promise.all([loadSlips(), loadRegister()]);
+}
+async function loadRegister() {
+  const reg = await aapi('amc_office_payslip_months');
+  const first = ['2023-06', ...Object.keys(reg)].sort()[0];
+  const months = monthsBetween(first, thisMonth()).reverse();
+  $('reg-rows').innerHTML = months.map(p => { const r = reg[p] || { draft: 0, issued: 0, void: 0, net: 0 };
+    return `<tr class="${p === $('p-period').value ? 'sel' : ''}"><td><a href="#" data-open="${p}"><b>${periodLabel(p)}</b></a></td><td>${fyFor(p)}</td>
+      <td class="num">${r.draft || '<span class="muted">0</span>'}</td><td class="num">${r.issued ? `<span class="pill green">${r.issued}</span>` : '<span class="muted">0</span>'}</td><td class="num">${r.void || ''}</td>
+      <td class="num">${r.net ? 'Rs. ' + money(r.net) : '<span class="muted">–</span>'}</td><td><button class="btn small outline" data-open="${p}">Open</button></td></tr>`; }).join('');
+}
+$('reg-rows').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; e.preventDefault();
+  $('p-period').value = b.dataset.open; loadSlips(); loadRegister(); $('p-period').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+$('r-gen').onclick = async () => {
+  const from = $('r-from').value, to = $('r-to').value;
+  if (!from || !to || from > to) return flash('Choose a “From” month before the “To” month.', 'error');
+  const months = monthsBetween(from, to), onlyPaid = $('r-paid').checked, refresh = $('r-refresh').checked;
+  const items = [];
+  months.forEach(p => emps.forEach(e => { if (workedIn(e, p) && (!onlyPaid || Number(payFor(e, p).basic) > 0)) items.push({ employee_id: e.id, period: p, fy: fyFor(p), data: buildSlip(e, p) }); }));
+  if (!items.length) return flash(onlyPaid ? 'No employee has a salary entered for these months yet. Enter salaries under “Employees” first (or untick “Only employees with a salary entered”).' : 'No employees were working in these months.', 'info');
+  if (!confirm(`Create draft payslips for ${periodLabel(from)} to ${periodLabel(to)} (${months.length} months)?\n\nUp to ${items.length} payslips. Months that already have a payslip for a person are skipped${refresh ? ', except drafts, which are re-calculated' : ''}.`)) return;
+  $('r-out').textContent = 'Creating…'; let c = 0, u = 0, sk = 0;
+  try {
+    for (let i = 0; i < items.length; i += 400) {
+      const r = await aapi('amc_office_bulk_payslips', { p_items: items.slice(i, i + 400), p_replace_drafts: refresh });
+      c += r.created; u += r.updated; sk += r.skipped; $('r-out').textContent = `Working… ${Math.min(i + 400, items.length)} of ${items.length}`;
+    }
+    $('r-out').textContent = `Done: ${c} created, ${u} re-calculated, ${sk} already existed. Open a month in the register to check and issue.`;
+    flash('Draft payslips created.');
+  } catch (err) { $('r-out').textContent = ''; flash(err.message, 'error'); }
+  loadRegister(); loadSlips();
+};
+$('p-issueall').onclick = async () => {
+  const p = $('p-period').value, n = slips.filter(s => s.status === 'draft').length;
+  if (!n) return flash('There are no drafts in this month.', 'info');
+  if (!confirm(`Issue all ${n} draft payslip(s) for ${periodLabel(p)}? They will be locked and get verification codes.`)) return;
+  try { const k = await aapi('amc_office_month_action', { p_period: p, p_action: 'issue' }); flash(`${k} payslip(s) issued.`); } catch (err) { flash(err.message, 'error'); }
+  loadSlips(); loadRegister();
+};
+$('p-delall').onclick = async () => {
+  const p = $('p-period').value, n = slips.filter(s => s.status === 'draft').length;
+  if (!n) return flash('There are no drafts in this month.', 'info');
+  if (!confirm(`Delete all ${n} draft payslip(s) for ${periodLabel(p)}? Issued payslips are not affected.`)) return;
+  try { const k = await aapi('amc_office_month_action', { p_period: p, p_action: 'delete_drafts' }); flash(`${k} draft(s) deleted.`); } catch (err) { flash(err.message, 'error'); }
+  loadSlips(); loadRegister();
+};
 
+// tax slabs for a financial year (closest earlier year if that year has none)
+function slabsFor(fy) {
+  const map = officeCfg?.tax_slabs_fy || {};
+  if (fy && map[fy]) return map[fy].slabs || [];
+  const years = Object.keys(map).sort();
+  const earlier = fy ? years.filter(y => y <= fy) : [];
+  const pick = earlier.length ? earlier[earlier.length - 1] : (fy && years.length ? years[0] : years[years.length - 1]);
+  return pick ? map[pick].slabs || [] : (officeCfg?.tax_slabs || []);
+}
 // tax for a month: yearly slabs applied to (monthly taxable × 12)
-function monthlyTax(monthlyTaxable) {
-  const slabs = (officeCfg?.tax_slabs || []).slice().sort((a, b) => (a.upto ?? Infinity) - (b.upto ?? Infinity));
+function monthlyTax(monthlyTaxable, fy) {
+  const slabs = slabsFor(fy).slice().sort((a, b) => (a.upto ?? Infinity) - (b.upto ?? Infinity));
   const annual = Math.max(0, monthlyTaxable) * 12;
   let prev = 0;
   for (const s of slabs) {
@@ -1035,12 +1129,27 @@ function workingDays(period) {
   return n;
 }
 function maskAcc(a) { return a && a.length > 4 ? '•••• ' + a.slice(-4) : a; }
-function buildSlip(e, period) {
+// the pay that applied in a given month (current salary, or an earlier one from the salary history)
+function payFor(e, period) {
+  const opts = [{ from: e.salary_from || '0000-00', basic: e.basic, allowances: e.allowances || [] }, ...(e.pay_history || []).map(h => ({ from: h.from || '0000-00', basic: Number(h.basic) || 0, allowances: h.allowances || [] }))]
+    .sort((a, b) => a.from.localeCompare(b.from));
+  const ok = opts.filter(o => o.from <= period);
+  return ok.length ? ok[ok.length - 1] : opts[0];
+}
+// was the employee working in this month?
+function workedIn(e, period) {
+  const start = period + '-01', [y, m] = period.split('-').map(Number), end = `${period}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`;
+  if (e.join_date && e.join_date > end) return false;
+  if (e.leave_date && e.leave_date < start) return false;
+  return e.active || !!e.leave_date;
+}
+function buildSlip(e0, period) {
+  const pay = payFor(e0, period), e = { ...e0, basic: Number(pay.basic) || 0, allowances: pay.allowances };
   const earnings = [{ name: 'Basic Salary', amount: e.basic }, ...(e.allowances || []).filter(a => a.name && Number(a.amount)).map(a => ({ name: a.name, amount: Number(a.amount) }))];
   const gross = earnings.reduce((t, x) => t + Number(x.amount), 0);
   const med = earnings.filter(x => /medical/i.test(x.name)).reduce((t, x) => t + Number(x.amount), 0);
   const taxable = gross - Math.min(med, Math.round(e.basic * 0.1));
-  const tax = e.tax_mode === 'none' ? 0 : e.tax_mode === 'manual' ? Number(e.tax_manual) : monthlyTax(taxable);
+  const tax = e.tax_mode === 'none' ? 0 : e.tax_mode === 'manual' ? Number(e.tax_manual) : monthlyTax(taxable, fyFor(period));
   const pf = Math.round(e.basic * Number(e.pf_percent) / 100);
   const wd = workingDays(period);
   return { name: e.name, designation: e.designation, department: e.department, emp_code: e.emp_code, join_date: e.join_date, bank_account: e.bank_account || '',
@@ -1067,17 +1176,17 @@ async function loadSlips() {
       ${s.status === 'issued' ? `<button class="btn small outline" data-slip="void" data-id="${s.id}">Void</button>` : ''}</td></tr>`).join('')
     : `<tr><td colspan="9" class="muted center" style="padding:30px">No payslips for ${periodLabel(period)} yet. Click “Create drafts for all employees”.</td></tr>`;
 }
-$('p-period').addEventListener('change', loadSlips);
+$('p-period').addEventListener('change', () => { loadSlips(); loadRegister(); });
 $('p-gen').onclick = async () => {
   const period = $('p-period').value || thisMonth();
   const have = new Set(slips.filter(s => s.status !== 'void').map(s => s.employee_id));
-  const todo = emps.filter(e => e.active && !have.has(e.id));
-  if (!todo.length) return flash('Every active employee already has a payslip for this month.', 'info');
-  const noPay = todo.filter(e => !e.basic).length;
-  if (!confirm(`Create ${todo.length} draft payslip(s) for ${periodLabel(period)}?` + (noPay ? `\n\n${noPay} employee(s) have no basic salary set yet; their slips will show 0. Set salaries under “Employees” first if needed.` : ''))) return;
-  let ok = 0;
-  for (const e of todo) { try { await aapi('amc_office_save_payslip', { p_id: null, p_employee_id: e.id, p_period: period, p_fy: fyFor(period), p_data: buildSlip(e, period) }); ok++; } catch (err) { flash(err.message, 'error'); } }
-  flash(`${ok} draft payslip(s) created.`); loadSlips();
+  const todo = emps.filter(e => workedIn(e, period) && !have.has(e.id));
+  if (!todo.length) return flash('Everyone who worked this month already has a payslip.', 'info');
+  const noPay = todo.filter(e => !Number(payFor(e, period).basic)).length;
+  if (!confirm(`Create ${todo.length} draft payslip(s) for ${periodLabel(period)}?` + (noPay ? `\n\n${noPay} employee(s) have no salary entered for this month; their slips will show 0. Set salaries under “Employees” first if needed.` : ''))) return;
+  try { const r = await aapi('amc_office_bulk_payslips', { p_items: todo.map(e => ({ employee_id: e.id, period, fy: fyFor(period), data: buildSlip(e, period) })), p_replace_drafts: false });
+    flash(`${r.created} draft payslip(s) created.`); } catch (err) { flash(err.message, 'error'); }
+  loadSlips();
 };
 $('p-rows').addEventListener('click', async e => {
   const b = e.target.closest('[data-slip]'); if (!b) return;
@@ -1086,7 +1195,7 @@ $('p-rows').addEventListener('click', async e => {
   if (act === 'edit') return editSlip(s);
   const msg = { issue: `Issue this payslip for ${s.data.name}? It will be locked and get a verification code.`, void: `Void this payslip for ${s.data.name}? It will show as cancelled if anyone verifies it.`, delete: 'Delete this draft?' }[act];
   if (!confirm(msg)) return;
-  try { await aapi('amc_office_payslip_action', { p_id: s.id, p_action: act }); flash(act === 'issue' ? 'Payslip issued.' : act === 'void' ? 'Payslip voided.' : 'Draft deleted.'); loadSlips(); } catch (err) { flash(err.message, 'error'); }
+  try { await aapi('amc_office_payslip_action', { p_id: s.id, p_action: act }); flash(act === 'issue' ? 'Payslip issued.' : act === 'void' ? 'Payslip voided.' : 'Draft deleted.'); loadSlips(); loadRegister(); } catch (err) { flash(err.message, 'error'); }
 });
 $('p-printall').onclick = () => {
   const list = slips.filter(s => s.status === 'issued');
@@ -1162,7 +1271,7 @@ function editEmp(id) {
     hours_per_week: 48, bank_account: '', basic: 0, allowances: [{ name: 'HRA', amount: '' }, { name: 'Utility', amount: '' }, { name: 'Adhoc', amount: '' }, { name: 'Medical Allowance', amount: '' }, { name: 'Fuel & Dvr Allowance', amount: '' }],
     pf_percent: officeCfg?.pf_default || 0, tax_mode: 'auto', tax_manual: 0, team_id: null, active: true };
   empEditing = id || null;
-  const f = $('emp-form');
+  const f = $('emp-form'); empCur = e;
   $('emp-title').textContent = id ? 'Edit ' + e.name : 'Add employee';
   ['emp_code', 'name', 'designation', 'department', 'cnic', 'phone', 'join_date', 'leave_date', 'employment_type', 'hours_per_week', 'bank_account', 'basic', 'pf_percent', 'tax_mode', 'tax_manual', 'bps', 'stage']
     .forEach(k => f.elements[k].value = e[k] ?? '');
@@ -1170,8 +1279,27 @@ function editEmp(id) {
   const takenE = new Set(emps.filter(x => x.id !== id && x.team_id).map(x => x.team_id));
   f.elements.team_id.innerHTML = '<option value="">— Not on chart —</option>' + team.filter(t => isPerson(t) && !takenE.has(t.id)).map(t => `<option value="${t.id}" ${t.id === e.team_id ? 'selected' : ''}>${esc(t.name)} – ${esc(t.role)}</option>`).join('');
   $('allow-rows').innerHTML = (e.allowances || []).map(a => lineRow('allow-line', a)).join('');
+  f.elements.salary_from.value = e.salary_from || '';
+  $('hist-rows').innerHTML = (e.pay_history || []).map(histRow).join('');
   f.classList.remove('hidden'); f.scrollIntoView({ behavior: 'smooth' });
 }
+// salary history rows: month it started, basic, and each allowance
+let empCur = null;
+const allowNames = () => readLines('allow-line').map(a => a.name);
+function histRow(h = {}) {
+  const own = (h.allowances || []).map(a => a.name), names = [...new Set([...allowNames(), ...own])];
+  const amt = n => ((h.allowances || []).find(a => a.name === n) || {}).amount ?? '';
+  return `<div class="hist-line" style="display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:10px;border:1px solid var(--line, #dde6f2);border-radius:10px;margin:6px 0">
+    <label class="small">From month<br><input type="month" class="h-from" value="${esc(h.from || '')}" style="width:150px"></label>
+    <label class="small">Basic<br><input type="number" class="h-basic" min="0" value="${esc(h.basic ?? '')}" style="width:110px"></label>
+    ${names.map(n => `<label class="small">${esc(n)}<br><input type="number" min="0" data-n="${esc(n)}" value="${esc(amt(n))}" style="width:100px"></label>`).join('')}
+    <button type="button" class="btn small outline" data-delhist>✕</button></div>`;
+}
+const readHist = () => [...document.querySelectorAll('#hist-rows .hist-line')].map(r => ({ from: r.querySelector('.h-from').value, basic: Math.round(Number(r.querySelector('.h-basic').value) || 0),
+  allowances: [...r.querySelectorAll('[data-n]')].map(i => ({ name: i.dataset.n, amount: Math.round(Number(i.value) || 0) })).filter(a => a.amount) }));
+$('hist-add').onclick = () => $('hist-rows').insertAdjacentHTML('beforeend', histRow({ from: '', basic: $('emp-form').elements.basic.value, allowances: readLines('allow-line') }));
+$('hist-rows').addEventListener('click', e => { if (e.target.matches('[data-delhist]')) e.target.closest('.hist-line').remove(); });
+
 $('emp-form').addEventListener('submit', async ev => {
   ev.preventDefault();
   const f = ev.target, p = {};
@@ -1179,6 +1307,10 @@ $('emp-form').addEventListener('submit', async ev => {
     .forEach(k => p[k] = f.elements[k].value);
   p.active = f.elements.active.value === '1';
   p.allowances = readLines('allow-line').filter(a => a.amount);
+  p.salary_from = f.elements.salary_from.value;
+  p.pay_history = readHist();
+  if (p.pay_history.some(h => !h.from)) return flash('Each earlier salary needs the month it started.', 'error');
+  if (p.salary_from && p.pay_history.some(h => h.from >= p.salary_from)) return flash('Earlier salaries must start before the current salary’s start month.', 'error');
   try { await aapi('amc_office_save_employee', { p_id: empEditing, p }); flash('Employee saved. Linked org chart and doctor profile updated too.'); f.classList.add('hidden'); team = await aapi('amc_admin_team'); loadEmps(); } catch (err) { flash(err.message, 'error'); }
 });
 
@@ -1186,22 +1318,33 @@ $('emp-form').addEventListener('submit', async ev => {
 function slabRow(s = { upto: '', base: '', rate: '' }) {
   return `<tr><td><input type="number" value="${s.upto ?? ''}" placeholder="and above"></td><td><input type="number" value="${s.base}"></td><td><input type="number" step="0.01" value="${s.rate}"></td><td><button type="button" class="btn small outline" data-delslab>✕</button></td></tr>`;
 }
+let taxFy = null;
+function showTaxYear(fy) {
+  taxFy = fy; const y = (officeCfg.tax_slabs_fy || {})[fy] || { label: '', slabs: slabsFor(fy) };
+  $('tax-form').elements.tax_year_label.value = y.label || '';
+  $('slab-table').tBodies[0].innerHTML = (y.slabs || []).map(slabRow).join('');
+}
 async function loadPayCfg() {
   officeCfg = await aapi('amc_office_settings');
   const f = $('tax-form');
-  f.elements.tax_year_label.value = officeCfg.tax_year_label || ''; f.elements.pf_default.value = officeCfg.pf_default ?? 0;
-  $('slab-table').tBodies[0].innerHTML = officeCfg.tax_slabs.map(slabRow).join('');
+  f.elements.pf_default.value = officeCfg.pf_default ?? 0;
+  const years = [...new Set(['2022-23', ...Object.keys(officeCfg.tax_slabs_fy || {}), fyFor(thisMonth())])].sort();
+  $('tax-fy').innerHTML = years.map(y => `<option ${y === fyFor(thisMonth()) ? 'selected' : ''}>${y}</option>`).join('');
+  showTaxYear($('tax-fy').value);
 }
+$('tax-fy').onchange = () => showTaxYear($('tax-fy').value);
 const readSlabs = () => [...$('slab-table').tBodies[0].rows].map(r => { const [u, b, t] = r.querySelectorAll('input');
   return { upto: u.value === '' ? null : Number(u.value), base: Number(b.value) || 0, rate: Number(t.value) || 0 }; });
 $('slab-add').onclick = () => $('slab-table').tBodies[0].insertAdjacentHTML('beforeend', slabRow());
 $('slab-table').addEventListener('click', e => { if (e.target.matches('[data-delslab]')) e.target.closest('tr').remove(); });
-$('tax-try').oninput = () => { officeCfg = { ...officeCfg, tax_slabs: readSlabs() }; const v = Number($('tax-try').value);
-  $('tax-try-out').textContent = v ? `Monthly tax: Rs. ${money(monthlyTax(v))} (yearly income Rs. ${money(v * 12)})` : ''; };
+$('tax-try').oninput = () => { const map = { ...(officeCfg.tax_slabs_fy || {}) }; map[taxFy] = { label: $('tax-form').elements.tax_year_label.value, slabs: readSlabs() };
+  officeCfg = { ...officeCfg, tax_slabs_fy: map }; const v = Number($('tax-try').value);
+  $('tax-try-out').textContent = v ? `${taxFy}: monthly tax Rs. ${money(monthlyTax(v, taxFy))} (yearly income Rs. ${money(v * 12)})` : ''; };
 $('tax-form').addEventListener('submit', async e => {
   e.preventDefault();
-  try { officeCfg = await aapi('amc_office_settings', { p: { tax_slabs: readSlabs(), tax_year_label: e.target.elements.tax_year_label.value, pf_default: e.target.elements.pf_default.value } });
-    flash('Tax and PF settings saved.'); } catch (err) { flash(err.message, 'error'); }
+  const map = { ...(officeCfg.tax_slabs_fy || {}) }; map[taxFy] = { label: e.target.elements.tax_year_label.value, slabs: readSlabs() };
+  try { officeCfg = await aapi('amc_office_settings', { p: { tax_slabs_fy: map, pf_default: e.target.elements.pf_default.value } });
+    flash(`Tax rates for ${taxFy} and PF setting saved. Drafts already created keep their tax until you re-calculate them.`); } catch (err) { flash(err.message, 'error'); }
 });
 $('opw-form').addEventListener('submit', async e => {
   e.preventDefault();

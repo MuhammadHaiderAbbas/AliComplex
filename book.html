@@ -16,8 +16,8 @@
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=202611291020">
-  <script src="i18n.js?v=202611291020"></script>
+  <link rel="stylesheet" href="styles.css?v=202611291903">
+  <script src="i18n.js?v=202611291903"></script>
 </head>
 <body>
 <div id="site-header"></div>
@@ -91,7 +91,7 @@
 </section>
 </main>
 <div id="site-footer"></div>
-<script src="common.js?v=202611291020"></script>
+<script src="common.js?v=202611291903"></script>
 <script>
 let doctors = [], doc = null, slot = null, booked = null;
 const $ = id => document.getElementById(id);
@@ -229,7 +229,7 @@ $('ics').onclick = () => {
 
 $('date').min = todayPK();
 const maxD = new Date(todayPK() + 'T00:00:00'); maxD.setDate(maxD.getDate() + 60); $('date').max = maxD.toLocaleDateString('en-CA');
-rpc('amc_doctors').then(list => {
+getDoctors().then(list => {
   doctors = list;
   $('docs').innerHTML = list.map(d => {
     const ok = isBookable(d);
@@ -240,6 +240,7 @@ rpc('amc_doctors').then(list => {
   $('docs').addEventListener('click', e => { const b = e.target.closest('.doc-option'); if (b && !b.disabled) pickDoctor(Number(b.dataset.id)); });
   const pre = Number(new URLSearchParams(location.search).get('doctor'));
   if (pre && doctors.some(d => d.id === pre && isBookable(d))) pickDoctor(pre);
+  else if (doctors.some(d => d.id === mainDoctorId() && isBookable(d))) { pickDoctor(mainDoctorId()); pickDoctor.used = false; }
 }).catch(() => showMsg('Could not load doctors. Please call ' + HOSPITAL.phone1 + '.'));
 </script>
 </body>

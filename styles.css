@@ -851,3 +851,5 @@ main:has(> .cta:last-child) + #site-footer .pre-foot .container { grid-template-
 .ps-note { font-size: 9.5pt; font-style: italic; color: #333; }
 table.ps td.blank { vertical-align: bottom; }
 #team-rows .pill { white-space: nowrap; display: inline-block; margin: 1px 0; }
+#reg-rows tr.sel td { background: var(--primary-light, #e8f1fc); }
+.pill.main-doc { background: #fff4d6; color: #8a5a00; border: 1px solid #f1d58a; font-weight: 700; }

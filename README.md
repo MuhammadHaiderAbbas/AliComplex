@@ -40,7 +40,15 @@ Each person is typed once. A box on the **Org Chart** can be linked to a **docto
 - The default letter signatory follows the person at the top of the chart.
 - The Org Chart tab shows a live preview, which records each person is linked to, and a one-page print button.
 
+## Main doctor
+Staff panel → Settings → **Main doctor** (currently Dr. Laraib Malik). The main doctor is listed first everywhere, carries a "★ Main Doctor" badge, and is chosen by default on the Book page, the home-page quick booking, and the staff panel's doctor lists. A link to a specific doctor (book.html?doctor=N) still opens that doctor.
+
 ## Payroll, payslips and letters (staff panel, separate payroll password)
+- **Back-dated payslips (e.g. June 2023 to last month):**
+  1. Payroll → Employees: enter each person's joining date (and leaving date if they left), current salary and allowances. If pay changed, set "Current salary applies from" and add the older pay under **Salary history** with the month it started.
+  2. Payroll → Payslips: choose **From** and **To** months and click **Create drafts for these months**. Each month uses the salary that applied then, that financial year's tax rates, and only people working that month. Months that already have a payslip are skipped (tick "Re-calculate drafts" to refresh existing drafts after correcting salaries).
+  3. The **Payroll register** lists every month from June 2023 with drafts, issued, voided and net totals. Open a month to edit drafts, then **Issue all drafts** (or issue one by one). **Delete all drafts** clears a month's unissued drafts.
+- **Tax rates by financial year:** Payroll → Tax & PF settings has a year selector. 2022-23 to 2025-26 are filled with the salaried slabs from each Finance Act; **2026-27 is a copy of 2025-26 until you enter the Finance Act 2026 rates**. Please verify each year.
 - **Org Chart tab:** add, edit, move or hide people; who reports to whom. Shown on the website and used in reference letters.
 - **Payroll → Employees:** employee code, designation, department, CNIC, joining/leaving date, bank account, basic salary, allowances, Provident Fund %, tax (from slabs, fixed, or none).
 - **Payroll → Payslips:** pick a month, create drafts for all employees, edit lines (overtime, deductions, leave days), then **Issue**. Issued payslips are locked and get a verification code; correct mistakes by **Void** and creating a new one. Export CSV for the bank, print one or all.
@@ -81,7 +89,7 @@ Every public page has an **English / اردو** button (top right). Urdu switche
 ## Editing content
 - Doctors, fees and timings: staff panel → Doctors (no code needed).
 - Phone numbers, WhatsApp, announcement: staff panel → Settings.
-- Hospital name and address: top of `common.js`. `404.html` assumes the site lives at `/AliComplex/`; change its `<base>` tag if you move to your own domain.
+- Hospital name and address: top of `common.js`. The letterhead shows phone numbers, email and address only (no website address); issued documents still carry the verification link in their footer. `404.html` assumes the site lives at `/AliComplex/`; change its `<base>` tag if you move to your own domain.
 - Colours: CSS variables at the top of `styles.css`.
 
 ## Note on Supabase free plan

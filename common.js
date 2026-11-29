@@ -194,11 +194,15 @@ function provisionalNote(small = false) {
 }
 
 // Doctor card used on Home and Doctors pages
+// The hospital's main doctor (Staff panel → Settings) is shown first and chosen by default everywhere
+const mainDoctorId = () => Number(HOSPITAL.main_doctor_id) || 0;
+const mainFirst = list => { const id = mainDoctorId(); return id ? [...list.filter(d => d.id === id), ...list.filter(d => d.id !== id)] : list; };
+function getDoctors() { return Promise.all([rpc('amc_doctors'), loadSite()]).then(([d]) => mainFirst(d)); }
 function doctorCard(d) {
   const today = isBookable(d) && worksToday(d);
   return `<article class="card doc-card reveal">
     <div class="doc-top"><a href="doctor.html?id=${d.id}" class="plain">${avatarHTML(d, 'avatar-lg')}</a>
-      <div><h3><a href="doctor.html?id=${d.id}" class="plain">${esc(d.name)}</a></h3><span class="tag">${esc(d.specialty)}</span>
+      <div><h3><a href="doctor.html?id=${d.id}" class="plain">${esc(d.name)}</a></h3><span class="tag">${esc(d.specialty)}</span>${d.id === mainDoctorId() ? ' <span class="pill main-doc">★ Main Doctor</span>' : ''}
       ${d.title ? `<div class="muted small">${esc(d.title)}</div>` : ''}</div></div>
     ${d.review_count ? `<div class="rating-line">${stars(d.rating)} <b>${d.rating}</b> <span class="muted">(${d.review_count} review${d.review_count > 1 ? 's' : ''})</span></div>` : ''}
     ${d.qualifications ? `<p class="quals">${esc(d.qualifications)}</p>` : ''}

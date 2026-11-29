@@ -187,6 +187,7 @@ const UR = {
   'Something went wrong. Please try again.': 'کچھ غلط ہو گیا۔ براہِ کرم دوبارہ کوشش کریں۔', 'Doctor not found ': 'ڈاکٹر نہیں ملا',
 
   // v11: new team and services
+  "★ Main Doctor": "★ مرکزی ڈاکٹر",
   "Hospital Letterhead": "ہسپتال کا لیٹر ہیڈ",
   "Print on A4, or save as PDF (choose “Save as PDF” in the print window)": "A4 پر پرنٹ کریں، یا پی ڈی ایف محفوظ کریں (پرنٹ ونڈو میں “Save as PDF” منتخب کریں)",
   "Specialists in 11 fields, led by our Head of Clinical Services": "11 شعبوں کے ماہرین، سربراہ کلینیکل سروسز کی قیادت میں",

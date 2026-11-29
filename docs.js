@@ -27,8 +27,7 @@ function longDate(d) { return new Date(String(d).slice(0, 10) + 'T00:00:00').toL
 // ---------- letterhead ----------
 function letterheadHTML(content, opts = {}) {
   const H = typeof HOSPITAL !== 'undefined' ? HOSPITAL : {};
-  const web = (H.website || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
-  const contacts = [H.phone1, H.phone2, web, H.email, H.address].filter(Boolean);
+  const contacts = [H.phone1, H.phone2, H.email, H.address].filter(Boolean);   // no website address on the letterhead
   return `<div class="lh-page" data-no-tr>
     <div class="lh-bar"></div>
     <div class="lh-watermark">${LOGO_SVG}</div>
@@ -43,7 +42,7 @@ function letterheadHTML(content, opts = {}) {
 }
 function verifyFooter(ref, code) {
   const H = typeof HOSPITAL !== 'undefined' ? HOSPITAL : {};
-  const url = (H.website || '').replace(/\/?$/, '/') + 'verify.html';
+  const url = (H.website || 'https://alimedicalcomplex.health/').replace(/\/?$/, '/') + 'verify.html';
   return `${ref ? `Ref: <b>${esc(ref)}</b> · ` : ''}Verify this document at <b>${esc(url.replace(/^https?:\/\//, ''))}</b> using code <b>${esc(code || '— (draft) —')}</b>`;
 }
 
