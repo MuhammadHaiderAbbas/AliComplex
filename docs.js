@@ -25,19 +25,28 @@ function fyFor(p) { const [y, m] = p.split('-').map(Number); const s = m >= 7 ? 
 function longDate(d) { return new Date(String(d).slice(0, 10) + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }
 
 // ---------- letterhead ----------
-function letterheadHTML(content, opts = {}) {
+// Letterhead design saved by staff (Letters → Letterhead design); falls back to the hospital's phone, email and address
+function letterheadCfg() {
   const H = typeof HOSPITAL !== 'undefined' ? HOSPITAL : {};
-  const contacts = [H.phone1, H.phone2, H.email, H.address].filter(Boolean);   // no website address on the letterhead
+  let c = H.letterhead || {};
+  if (typeof c === 'string') { try { c = JSON.parse(c); } catch { c = {}; } }
+  return { lines: Array.isArray(c.lines) && c.lines.length ? c.lines : [H.phone1, H.phone2, H.email, H.address].filter(Boolean),
+    watermark: c.watermark !== false, bar: c.bar !== false, footer: c.footer || '', ref_format: c.ref_format || 'AMC/{YYYY}/{NNNN}' };
+}
+function letterheadHTML(content, opts = {}) {
+  const H = typeof HOSPITAL !== 'undefined' ? HOSPITAL : {}, cfg = letterheadCfg();
+  const contacts = cfg.lines.filter(Boolean);   // no website address unless staff add one
+  const footer = opts.footer != null && opts.footer !== '' ? opts.footer : esc(cfg.footer);
   return `<div class="lh-page" data-no-tr>
-    <div class="lh-bar"></div>
-    <div class="lh-watermark">${LOGO_SVG}</div>
+    ${cfg.bar ? '<div class="lh-bar"></div>' : ''}
+    ${cfg.watermark ? `<div class="lh-watermark">${LOGO_SVG}</div>` : ''}
     <header class="lh-head">
       <div class="lh-brand"><img class="lh-lockup" src="brand/logo-horizontal.svg" alt="${esc(H.legal_name || 'Ali Medical Complex')}">
         ${H.legal_name && H.legal_name !== 'Ali Medical Complex' ? `<div class="lh-name">${esc(H.legal_name)}</div>` : ''}</div>
       <ul class="lh-contact">${contacts.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
     </header>
     <main class="lh-body">${content}</main>
-    <footer class="lh-foot">${opts.footer ? opts.footer : ''}</footer>
+    ${footer ? `<footer class="lh-foot">${footer}</footer>` : ''}
   </div>`;
 }
 function verifyFooter(ref, code) {
@@ -119,7 +128,54 @@ function generalLetterHTML(d, ref, code, status) {
     ${d.salutation ? `<p>${esc(d.salutation)}</p>` : ''}
     ${nl2p(d.body)}
     ${signatureBlock(d)}
-  `, { footer: verifyFooter(ref, code) });
+  `);
+}
+
+// ---------- letter written in the rich text editor ----------
+// Only safe formatting is kept (no scripts, no outside images or frames).
+const RT_TAGS = new Set(['P', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'SUB', 'SUP', 'H1', 'H2', 'H3', 'H4', 'UL', 'OL', 'LI', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TD', 'TH', 'HR', 'A', 'SPAN', 'DIV', 'FONT', 'BLOCKQUOTE']);
+const RT_DROP = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'META', 'IMG', 'SVG', 'MATH', 'FORM', 'INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'VIDEO', 'AUDIO', 'TEMPLATE']);
+const RT_STYLE = /^(text-align|color|background-color|font-size|font-weight|font-style|text-decoration|text-decoration-line|width|border|border-collapse|padding|margin-left|line-height|vertical-align)$/i;
+function cleanHTML(html) {
+  const t = document.createElement('template'); t.innerHTML = String(html || '');
+  const walk = node => [...node.childNodes].forEach(n => {
+    if (n.nodeType === 8) return n.remove();
+    if (n.nodeType !== 1) return;
+    if (RT_DROP.has(n.tagName)) return n.remove();
+    walk(n);
+    if (!RT_TAGS.has(n.tagName)) { n.replaceWith(...n.childNodes); return; }
+    [...n.attributes].forEach(a => {
+      const k = a.name.toLowerCase();
+      if (k === 'style') {
+        const keep = a.value.split(';').map(x => x.trim()).filter(x => { const [p, v = ''] = x.split(':'); return RT_STYLE.test((p || '').trim()) && !/url\(|expression|javascript/i.test(v); });
+        keep.length ? n.setAttribute('style', keep.join('; ')) : n.removeAttribute('style');
+      } else if (k === 'href' && n.tagName === 'A') { if (!/^(https?:|mailto:|tel:)/i.test(a.value.trim())) n.removeAttribute('href'); }
+      else if ((k === 'colspan' || k === 'rowspan') && /^\d{1,2}$/.test(a.value)) {}
+      else if (n.tagName === 'FONT' && (k === 'size' || k === 'color') && /^[#\w ]{1,20}$/.test(a.value)) {}
+      else if (k === 'class' && /^(pg-break|subj|sig-block|lt-table)$/.test(a.value)) {}
+      else n.removeAttribute(a.name);
+    });
+  });
+  walk(t.content);
+  return t.innerHTML;
+}
+const PAGE_BREAK = '<div class="pg-break"></div>';
+// d.html = letter body; d.show_ref adds "Ref" and date at the top right of page 1
+function letterheadLetterHTML(d, ref, status) {
+  const pages = cleanHTML(d.html || '').split(/<div class="pg-break"><\/div>/);
+  return pages.map((body, i) => letterheadHTML(`
+    ${status === 'void' ? '<div class="doc-title"><span class="void">VOID</span></div>' : ''}
+    ${i === 0 && d.show_ref !== false ? `<div class="ltr-top"><div></div><div class="ltr-date">${ref ? `Ref: ${esc(ref)}<br>` : ''}<b>${d.date ? longDate(d.date) : ''}</b></div></div>` : ''}
+    <div class="rt-body">${body}</div>`)).join('');
+}
+// reference number from a format such as AMC/{YYYY}/{NNNN}: the next number not used yet
+function nextRefNo(format, used, date) {
+  const y = String(date || new Date().toISOString()).slice(0, 4), f = format || 'AMC/{YYYY}/{NNNN}';
+  const taken = new Set((used || []).map(x => String(x).toLowerCase()));
+  const make = n => f.replace(/\{YYYY\}/g, y).replace(/\{YY\}/g, y.slice(2)).replace(/\{(N+)\}/g, (m, ns) => String(n).padStart(ns.length, '0'));
+  if (!/\{N+\}/.test(f)) return make(0);
+  let n = 1; while (taken.has(make(n).toLowerCase()) && n < 100000) n++;
+  return make(n);
 }
 
 function referenceLetterHTML(d, ref, code, status) {
@@ -154,7 +210,7 @@ function referenceLetterHTML(d, ref, code, status) {
       ${duties.length ? `${esc(d.employee_name)} performed the duties described above during the stated period of employment.` : ''}</p>
     <p>Should further information be required, please contact me using the details below.</p>
     ${signatureBlock(d)}
-  `, { footer: verifyFooter(ref, code) });
+  `);
 }
 
 // ---------- organisation chart ----------

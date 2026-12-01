@@ -7,7 +7,7 @@
   <title>Staff Panel | Ali Medical Complex</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="brand/logo-horizontal.svg">
-  <link rel="stylesheet" href="styles.css?v=202612011222">
+  <link rel="stylesheet" href="styles.css?v=202612011552">
   <style>
     body { background: var(--bg-soft); }
     .admin-bar { background: var(--primary-dark); color: #fff; }
@@ -409,56 +409,113 @@
     <!-- Letters -->
     <div id="tab-letters" class="hidden">
       <div class="actions-row no-print" style="margin:0 0 14px">
-        <button class="btn small" id="l-new">+ New letter</button>
+        <button class="btn small" id="l-new">+ New letter on letterhead</button>
+        <button class="btn small outline" id="l-new-ref">+ Employment reference letter</button>
+        <button class="btn small outline" id="lh-toggle">✎ Letterhead design</button>
         <a class="btn small outline" href="letterhead.html" target="_blank">Blank letterhead ↗</a>
         <span style="flex:1"></span>
         <button class="btn small outline office-lock-btn">🔒 Lock</button>
       </div>
-      <div class="table-wrap" id="letters-list-wrap"><table class="data"><thead><tr><th>Ref</th><th>Title</th><th>Issued for</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody id="letter-rows"></tbody></table></div>
+
+      <!-- letterhead design -->
+      <div id="lh-design" class="card hidden" style="margin-bottom:16px">
+        <div class="grid cols-2" style="align-items:start;gap:20px">
+          <form id="lh-form">
+            <h3 style="margin-top:0">Letterhead design</h3>
+            <p class="muted small">Saved and used for every letter, the org chart printout and the blank letterhead page. You can change it any time.</p>
+            <div class="field"><label>Contact lines on the top right <span class="muted" style="font-weight:400">(one per line; phone, email, address…)</span></label><textarea name="lines" rows="5"></textarea></div>
+            <div class="field"><label>Footer text at the bottom of each page <span class="muted" style="font-weight:400">(optional; leave empty for no footer)</span></label><input name="footer" maxlength="200" placeholder="e.g. Chungi No. 1, Suraj Miani Road, Multan · 061-2039965"></div>
+            <div class="row">
+              <label class="check"><input type="checkbox" name="bar"> Blue bar on the left</label>
+              <label class="check"><input type="checkbox" name="watermark"> Faint logo in the middle</label>
+            </div>
+            <div class="field" style="margin-top:10px"><label>Reference number format</label><input name="ref_format" placeholder="AMC/{YYYY}/{NNNN}">
+              <span class="muted small">{YYYY} = year, {YY} = short year, {NNNN} = running number (as many N as digits). Example: AMC/{YYYY}/{NNNN} → AMC/2026/0003. You can still type any number on each letter.</span></div>
+            <div class="actions-row"><button class="btn" type="submit">Save letterhead</button><button class="btn outline" type="button" id="lh-reset">Use hospital details</button></div>
+          </form>
+          <div><b>Preview</b><div id="lh-prev" style="zoom:.5;margin-top:8px"></div></div>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="letters-list-wrap"><table class="data"><thead><tr><th>Ref no.</th><th>Title</th><th>For / to</th><th>Letter date</th><th>Status</th><th></th></tr></thead><tbody id="letter-rows"></tbody></table></div>
 
       <div id="letter-editor" class="hidden" style="margin-top:20px">
-        <div class="grid cols-2" style="align-items:start">
-          <form id="letter-form" class="card">
-            <h3>New letter</h3>
-            <div class="row">
-              <div class="field"><label>Type</label><select name="kind"><option value="general">General letter</option><option value="reference">Employment reference / verification</option></select></div>
-              <div class="field"><label>Date</label><input name="date" type="date"></div>
-            </div>
-            <div class="field ref-only"><label>Employee</label><div style="display:flex;gap:8px"><select name="employee_id" style="flex:1"></select><button type="button" class="btn small outline" id="l-fill">Fill from records</button></div>
+        <form id="letter-form" class="card">
+          <h3 id="l-head" style="margin-top:0">New letter</h3>
+          <input type="hidden" name="kind" value="letterhead">
+          <div class="row3">
+            <div class="field"><label>Title (for the register) *</label><input name="title" placeholder="e.g. Experience letter – Rauf Ahmed"></div>
+            <div class="field"><label>Reference no. * <span class="muted" style="font-weight:400">(editable)</span></label><div style="display:flex;gap:6px"><input name="ref_no" style="flex:1"><button type="button" class="btn small outline" id="l-suggest" title="Suggest the next number">↻ Next</button></div></div>
+            <div class="field"><label>Letter date</label><input name="date" type="date"></div>
+          </div>
+          <label class="check lt-only"><input type="checkbox" name="show_ref" checked> Show reference no. and date at the top right</label>
+
+          <div class="ref-only">
+            <div class="field"><label>Employee</label><div style="display:flex;gap:8px"><select name="employee_id" style="flex:1"></select><button type="button" class="btn small outline" id="l-fill">Fill from records</button></div>
               <p class="muted small">Only state facts that the hospital’s records confirm. The letter certifies that it is based on employment and payroll records.</p></div>
-            <div class="gen-only">
-              <div class="field"><label>Title (for the register)</label><input name="title" placeholder="e.g. Letter to District Health Office"></div>
-              <div class="row"><div class="field"><label>To (name)</label><input name="to_name"></div><div class="field"><label>Subject</label><input name="subject"></div></div>
-              <div class="field"><label>Address lines</label><textarea name="to_lines" rows="2"></textarea></div>
-              <div class="field"><label>Salutation</label><input name="salutation" placeholder="Dear Sir/Madam,"></div>
-              <div class="field"><label>Letter text</label><textarea name="body" rows="9" placeholder="Write the letter. Leave an empty line between paragraphs."></textarea></div>
-            </div>
-            <div class="ref-only">
-              <div class="row"><div class="field"><label>Employee name</label><input name="employee_name"></div><div class="field"><label>CNIC / Passport no.</label><input name="cnic"></div></div>
-              <div class="row"><div class="field"><label>Official position title</label><input name="title_ref"></div><div class="field"><label>Employer legal name</label><input name="employer"></div></div>
-              <div class="row"><div class="field"><label>Start date</label><input name="start_date" type="date"></div><div class="field"><label>End date (empty = present)</label><input name="end_date" type="date"></div></div>
-              <div class="row3"><div class="field"><label>Employment type</label><select name="emp_type"><option>Full-time</option><option>Part-time</option><option>Contract</option></select></div>
-                <div class="field"><label>Hours / week</label><input name="hours" type="number"></div>
-                <div class="field"><label>Gross salary (PKR)</label><input name="salary" type="number" placeholder="leave empty to omit"></div></div>
-              <div class="field"><label>Business address</label><input name="address"></div>
-              <div class="field"><label>Immediate supervisor (name and position)</label><input name="supervisor"></div>
-              <div class="field"><label>Positions / functions managed</label><textarea name="manages" rows="2"></textarea></div>
-              <div class="field"><label>Clinical governance retained by (optional)</label><input name="clinical_lead" placeholder="e.g. Dr. Nouman Mughal, Head of Clinical Services"></div>
-              <div class="field"><label>Duties actually performed (one per line)</label><textarea name="duties" rows="8"></textarea></div>
-              <label class="check"><input type="checkbox" name="attach_chart" checked> Attach organisation chart as a second page</label>
-            </div>
+            <div class="row"><div class="field"><label>Employee name</label><input name="employee_name"></div><div class="field"><label>CNIC / Passport no.</label><input name="cnic"></div></div>
+            <div class="row"><div class="field"><label>Official position title</label><input name="title_ref"></div><div class="field"><label>Employer legal name</label><input name="employer"></div></div>
+            <div class="row"><div class="field"><label>Start date</label><input name="start_date" type="date"></div><div class="field"><label>End date (empty = present)</label><input name="end_date" type="date"></div></div>
+            <div class="row3"><div class="field"><label>Employment type</label><select name="emp_type"><option>Full-time</option><option>Part-time</option><option>Contract</option></select></div>
+              <div class="field"><label>Hours / week</label><input name="hours" type="number"></div>
+              <div class="field"><label>Gross salary (PKR)</label><input name="salary" type="number" placeholder="leave empty to omit"></div></div>
+            <div class="field"><label>Business address</label><input name="address"></div>
+            <div class="field"><label>Immediate supervisor (name and position)</label><input name="supervisor"></div>
+            <div class="field"><label>Positions / functions managed</label><textarea name="manages" rows="2"></textarea></div>
+            <div class="field"><label>Clinical governance retained by (optional)</label><input name="clinical_lead" placeholder="e.g. Dr. Nouman Mughal, Head of Clinical Services"></div>
+            <div class="field"><label>Duties actually performed (one per line)</label><textarea name="duties" rows="8"></textarea></div>
+            <label class="check"><input type="checkbox" name="attach_chart" checked> Attach organisation chart as a second page</label>
             <h4 style="margin:16px 0 8px">Signed by</h4>
             <div class="row"><div class="field"><label>Name</label><input name="sign_name"></div><div class="field"><label>Position</label><input name="sign_title"></div></div>
             <div class="row"><div class="field"><label>Direct telephone</label><input name="sign_phone"></div><div class="field"><label>Work email</label><input name="sign_email"></div></div>
             <div class="field"><label>Closing</label><input name="closing" value="Yours faithfully,"></div>
-            <div class="actions-row">
-              <button class="btn" type="submit">Issue &amp; print</button>
-              <button class="btn outline" type="button" onclick="$('letter-editor').classList.add('hidden')">Close</button>
-            </div>
-            <p class="muted small">Issuing gives the letter a reference number and verification code and saves it in the register. It cannot be edited afterwards (you can void it).</p>
-          </form>
-          <div><b>Preview</b><div class="doc-scroll" id="l-preview" style="zoom:.62"></div></div>
+          </div>
+          <div class="actions-row">
+            <button class="btn" type="submit">💾 Save</button>
+            <button class="btn outline" type="button" id="l-saveprint">💾 Save &amp; print</button>
+            <button class="btn outline" type="button" onclick="$('letter-editor').classList.add('hidden')">Close</button>
+            <span class="muted small" id="l-state"></span>
+          </div>
+          <p class="muted small">Saved letters stay in the register and can be opened, changed and printed again at any time.</p>
+        </form>
+
+        <!-- rich text editor on the letterhead -->
+        <div class="lt-only" style="margin-top:16px">
+          <div class="rt-toolbar" id="rt-bar">
+            <select data-block title="Text style"><option value="p">Normal text</option><option value="h2">Heading</option><option value="h3">Sub-heading</option><option value="blockquote">Indented block</option></select>
+            <select data-size title="Text size"><option value="">Size</option><option value="2">Small</option><option value="3">Normal</option><option value="4">Large</option><option value="5">Larger</option></select>
+            <span class="sep"></span>
+            <button type="button" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+            <button type="button" data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+            <button type="button" data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+            <button type="button" data-cmd="strikeThrough" title="Strike through"><s>S</s></button>
+            <select data-color title="Text colour"><option value="">Colour</option><option value="#1e293b">Black</option><option value="#0d2b5c">Navy</option><option value="#1257b8">Blue</option><option value="#047857">Green</option><option value="#b91c1c">Red</option></select>
+            <span class="sep"></span>
+            <button type="button" data-cmd="justifyLeft" title="Align left">⯇≡</button>
+            <button type="button" data-cmd="justifyCenter" title="Centre">≡</button>
+            <button type="button" data-cmd="justifyRight" title="Align right">≡⯈</button>
+            <button type="button" data-cmd="justifyFull" title="Justify">☰</button>
+            <span class="sep"></span>
+            <button type="button" data-cmd="insertUnorderedList" title="Bullet list">• List</button>
+            <button type="button" data-cmd="insertOrderedList" title="Numbered list">1. List</button>
+            <button type="button" data-cmd="outdent" title="Decrease indent">⇤</button>
+            <button type="button" data-cmd="indent" title="Increase indent">⇥</button>
+            <span class="sep"></span>
+            <button type="button" data-ins="table" title="Insert table">▦ Table</button>
+            <button type="button" data-cmd="insertHorizontalRule" title="Horizontal line">― Line</button>
+            <button type="button" data-ins="link" title="Link">🔗</button>
+            <button type="button" data-ins="date" title="Insert today’s date">📅 Date</button>
+            <button type="button" data-ins="sign" title="Insert signature block">✍ Signature</button>
+            <button type="button" data-ins="break" title="Start a new letterhead page">⤓ New page</button>
+            <span class="sep"></span>
+            <button type="button" data-cmd="removeFormat" title="Clear formatting">⌫ Format</button>
+            <button type="button" data-cmd="undo" title="Undo (Ctrl+Z)">↶</button>
+            <button type="button" data-cmd="redo" title="Redo (Ctrl+Y)">↷</button>
+          </div>
+          <div class="doc-scroll"><div id="rt-page"></div></div>
+          <p class="muted small center">Type directly on the page. The orange line marks the end of an A4 page; use <b>⤓ New page</b> to continue on a fresh letterhead page.</p>
         </div>
+        <div class="ref-only" style="margin-top:16px"><b>Preview</b><div class="doc-scroll" id="l-preview" style="zoom:.8"></div></div>
       </div>
     </div>
 
@@ -552,8 +609,8 @@
 </div>
 
 <div id="print-area"></div>
-<script src="common.js?v=202612011222"></script>
-<script src="docs.js?v=202612011222"></script>
+<script src="common.js?v=202612011552"></script>
+<script src="docs.js?v=202612011552"></script>
 <script>
 const $ = id => document.getElementById(id);
 const SITE_KEYS = ['announcement', 'phone1', 'phone2', 'whatsapp', 'email', 'facebook', 'opd_note', 'legal_name', 'website', 'signatory_name', 'signatory_title', 'provisional_note', 'main_doctor_id'];
@@ -1354,66 +1411,149 @@ $('opw-form').addEventListener('submit', async e => {
 });
 
 // ===== letters =====
-let letters = [];
+let letters = [], letEditing = null;
+const LF = () => $('letter-form');
+const kindLabel = k => k === 'reference' ? 'Employment reference' : 'Letter on letterhead';
 async function loadLetters() {
   letters = await aapi('amc_office_letters');
   if (!emps.length) emps = await aapi('amc_office_employees');
   if (!team.length) team = await aapi('amc_admin_team');
   $('letter-rows').innerHTML = letters.length ? letters.map(l => `<tr style="${l.status === 'void' ? 'opacity:.55' : ''}">
-    <td><b>${esc(l.ref_no)}</b><div class="muted small">${esc(l.verify_code)}</div></td><td>${esc(l.title)}</td>
-    <td>${esc(l.data.employee_name || l.data.to_name || '—')}</td><td>${fmtDate(l.created_at)}</td>
-    <td><span class="badge ${l.status === 'issued' ? 'completed' : 'cancelled'}">${l.status}</span></td>
-    <td style="white-space:nowrap"><button class="btn small outline" data-letter="print" data-id="${l.id}">Print</button>
-      ${l.status === 'issued' ? `<button class="btn small outline" data-letter="void" data-id="${l.id}">Void</button>` : ''}</td></tr>`).join('')
-    : '<tr><td colspan="6" class="muted center" style="padding:30px">No letters issued yet.</td></tr>';
+    <td><b>${esc(l.ref_no)}</b></td><td>${esc(l.title)}<div class="muted small">${kindLabel(l.kind)}</div></td>
+    <td>${esc(l.data.employee_name || l.data.to_name || '—')}</td><td>${l.data.date ? fmtDate(l.data.date) : fmtDate(l.created_at)}</td>
+    <td><span class="badge ${l.status === 'void' ? 'cancelled' : 'completed'}">${l.status === 'void' ? 'void' : 'saved'}</span></td>
+    <td style="white-space:nowrap"><button class="btn small" data-letter="edit" data-id="${l.id}">Edit</button>
+      <button class="btn small outline" data-letter="print" data-id="${l.id}">Print</button>
+      <button class="btn small outline" data-letter="copy" data-id="${l.id}" title="Make a new letter from this one">Copy</button>
+      <button class="btn small outline" data-letter="delete" data-id="${l.id}" title="Delete">✕</button></td></tr>`).join('')
+    : '<tr><td colspan="6" class="muted center" style="padding:30px">No letters yet. Click “+ New letter on letterhead”.</td></tr>';
+}
+// old “general” letters open in the editor as letterhead letters
+function generalToHTML(d) {
+  return [d.to_name || d.to_lines ? `<p>To,<br><b>${esc(d.to_name || '')}</b><br>${esc(d.to_lines || '').replace(/\n/g, '<br>')}</p>` : '',
+    d.subject ? `<p><b>Subject: ${esc(d.subject)}</b></p>` : '', d.salutation ? `<p>${esc(d.salutation)}</p>` : '', nl2p(d.body),
+    `<p>${esc(d.closing || 'Yours faithfully,')}</p><p><br><br>______________________<br><b>${esc(d.sign_name || '')}</b><br>${esc(d.sign_title || '')}<br>${esc(d.employer || HOSPITAL.legal_name || 'Ali Medical Complex')}</p>`].join('');
 }
 async function letterPages(kind, d, ref, code, status) {
+  if (kind === 'letterhead') return letterheadLetterHTML(d, ref, status);
   let html = kind === 'reference' ? referenceLetterHTML(d, ref, code, status) : generalLetterHTML(d, ref, code, status);
   if (kind === 'reference' && d.attach_chart) {
     const list = await rpc('amc_team');
     html += letterheadHTML(`<div class="doc-title">ORGANISATION CHART</div>${orgChartHTML(list, { sign: false }).replace('class="tree-fit', 'data-maxh="440" class="tree-fit')}
       <div class="chart-sign"><div><div class="sign-line"></div><b>${esc(d.sign_name || HOSPITAL.signatory_name || '')}</b><br>${esc(d.sign_title || HOSPITAL.signatory_title || '')}</div></div>
-      <p class="fine">Attachment to letter ${esc(ref || '')}</p>`, { footer: verifyFooter(ref, code) })
+      <p class="fine">Attachment to letter ${esc(ref || '')}</p>`)
       .replace('<div class="lh-page" data-no-tr>', '<div class="lh-page chart-page" data-no-tr>');
   }
   return html;
 }
-$('letter-rows').addEventListener('click', async e => {
-  const b = e.target.closest('[data-letter]'); if (!b) return;
-  const l = letters.find(x => x.id === Number(b.dataset.id));
-  if (b.dataset.letter === 'print') return printDocs(await letterPages(l.kind, l.data, l.ref_no, l.verify_code, l.status));
-  if (!confirm(`Void letter ${l.ref_no}? Anyone who verifies it will see it was cancelled.`)) return;
-  try { await aapi('amc_office_void_letter', { p_id: l.id }); flash('Letter voided.'); loadLetters(); } catch (err) { flash(err.message, 'error'); }
-});
-const LF = () => $('letter-form');
+const suggestRef = () => nextRefNo(letterheadCfg().ref_format, letters.filter(l => l.id !== letEditing).map(l => l.ref_no), LF().elements.date.value || todayPK());
+$('l-suggest').onclick = () => { LF().elements.ref_no.value = suggestRef(); refreshTop(); };
 function letterKind() {
-  const ref = LF().elements.kind.value === 'reference';
-  document.querySelectorAll('#letter-form .ref-only').forEach(x => x.classList.toggle('hidden', !ref));
-  document.querySelectorAll('#letter-form .gen-only').forEach(x => x.classList.toggle('hidden', ref));
+  const k = LF().elements.kind.value, ref = k === 'reference';
+  document.querySelectorAll('#letter-editor .ref-only').forEach(x => x.classList.toggle('hidden', !ref));
+  document.querySelectorAll('#letter-editor .lt-only').forEach(x => x.classList.toggle('hidden', ref));
 }
 function letterData() {
-  const d = {}; [...LF().elements].forEach(el => { if (el.name && el.name !== 'kind') d[el.name] = el.type === 'checkbox' ? el.checked : el.value; });
-  d.title = LF().elements.kind.value === 'reference' ? d.title_ref : d.title;
-  d.employer = d.employer || HOSPITAL.legal_name;
+  const d = {}; [...LF().elements].forEach(el => { if (el.name && !['kind', 'ref_no'].includes(el.name)) d[el.name] = el.type === 'checkbox' ? el.checked : el.value; });
+  if (LF().elements.kind.value === 'reference') { d.title_reg = d.title; d.title = d.title_ref; d.employer = d.employer || HOSPITAL.legal_name; }
+  else d.html = cleanHTML($('rt-ed')?.innerHTML || '');
   return d;
 }
 async function letterPreview() {
-  const d = letterData();
-  $('l-preview').innerHTML = await letterPages(LF().elements.kind.value, d, null, null, 'issued');
+  if (LF().elements.kind.value !== 'reference') return refreshTop();
+  $('l-preview').innerHTML = await letterPages('reference', letterData(), LF().elements.ref_no.value, null, 'saved');
   fitOrgChart($('l-preview'));
 }
-$('l-new').onclick = () => {
+// ---- the editor page (letterhead with an editable body) ----
+function refreshTop() {
+  const t = $('rt-top'); if (!t) return;
+  const f = LF().elements;
+  t.innerHTML = f.show_ref.checked ? `<div></div><div class="ltr-date">${f.ref_no.value ? `Ref: ${esc(f.ref_no.value)}<br>` : ''}<b>${f.date.value ? longDate(f.date.value) : ''}</b></div>` : '';
+}
+function buildEditorPage(html) {
+  $('rt-page').innerHTML = letterheadHTML(`<div class="ltr-top" id="rt-top"></div><div id="rt-ed" class="rt-body" contenteditable="true" spellcheck="true"></div>`)
+    .replace('<div class="lh-page" data-no-tr>', '<div class="lh-page rt-editing" data-no-tr>');
+  $('rt-ed').innerHTML = html || '<p><br></p>';
+  refreshTop();
+}
+const sigHTML = () => `<p>${esc('Yours faithfully,')}</p><p><br><br>______________________<br><b>${esc(HOSPITAL.signatory_name || '')}</b><br>${esc(HOSPITAL.signatory_title || '')}<br>${esc(HOSPITAL.legal_name || 'Ali Medical Complex')}</p>`;
+const starterHTML = () => `<p>To,<br><b>Name</b><br>Designation / Organisation<br>Address</p><p><b>Subject: </b>Write the subject here</p><p>Dear Sir/Madam,</p><p>Write your letter here.</p>${sigHTML()}`;
+$('rt-bar').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });   // keep the cursor in the text
+$('rt-bar').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const ed = $('rt-ed'); if (!ed) return; ed.focus();
+  try { document.execCommand('styleWithCSS', false, false); } catch {}
+  if (b.dataset.cmd) document.execCommand(b.dataset.cmd, false, null);
+  const ins = b.dataset.ins;
+  if (ins === 'table') {
+    const r = Math.min(30, Number(prompt('Rows?', '3')) || 0), c = Math.min(8, Number(prompt('Columns?', '3')) || 0); if (!r || !c) return;
+    document.execCommand('insertHTML', false, `<table class="lt-table"><tbody>${Array.from({ length: r }, () => `<tr>${'<td><br></td>'.repeat(c)}</tr>`).join('')}</tbody></table><p><br></p>`);
+  }
+  if (ins === 'link') { const u = prompt('Link address (https://…, mailto:… or tel:…)', 'https://'); if (u && /^(https?:|mailto:|tel:)/i.test(u)) document.execCommand('createLink', false, u); }
+  if (ins === 'date') document.execCommand('insertText', false, longDate(LF().elements.date.value || todayPK()));
+  if (ins === 'sign') document.execCommand('insertHTML', false, sigHTML());
+  if (ins === 'break') document.execCommand('insertHTML', false, PAGE_BREAK + '<p><br></p>');
+});
+$('rt-bar').addEventListener('change', e => {
+  const sel = e.target, ed = $('rt-ed'); if (!ed) return; ed.focus();
+  if (sel.matches('[data-block]')) document.execCommand('formatBlock', false, sel.value);
+  if (sel.matches('[data-size]') && sel.value) document.execCommand('fontSize', false, sel.value);
+  if (sel.matches('[data-color]') && sel.value) document.execCommand('foreColor', false, sel.value);
+  if (!sel.matches('[data-block]')) sel.value = '';
+});
+// pasted text from Word or websites keeps only safe formatting
+$('rt-page').addEventListener('paste', e => {
+  if (!e.target.closest('#rt-ed')) return;
+  e.preventDefault();
+  const h = e.clipboardData.getData('text/html'), t = e.clipboardData.getData('text/plain');
+  if (h) document.execCommand('insertHTML', false, cleanHTML(h.replace(/<!--[\s\S]*?-->/g, '')));
+  else document.execCommand('insertText', false, t);
+});
+$('rt-page').addEventListener('input', () => { $('l-state').textContent = 'Unsaved changes'; });
+
+function openLetter(l, copy) {
   const f = LF(); f.reset();
-  f.elements.date.value = todayPK();
+  letEditing = copy || !l ? null : l.id;
+  const kind = l ? (l.kind === 'reference' ? 'reference' : 'letterhead') : (openLetter.kind || 'letterhead');
+  f.elements.kind.value = kind;
+  f.elements.employee_id.innerHTML = '<option value="">— Choose employee —</option>' + emps.map(e => `<option value="${e.id}">${esc(e.name)} – ${esc(e.designation)}</option>`).join('');
+  const d = l ? { ...l.data } : {};
+  // defaults
+  f.elements.date.value = (!copy && d.date) || todayPK();
   f.elements.sign_name.value = HOSPITAL.signatory_name || ''; f.elements.sign_title.value = HOSPITAL.signatory_title || '';
   f.elements.sign_phone.value = HOSPITAL.phone1 || ''; f.elements.sign_email.value = HOSPITAL.email || '';
   f.elements.employer.value = HOSPITAL.legal_name || 'Ali Medical Complex';
   f.elements.address.value = HOSPITAL.address + ', Punjab, Pakistan';
-  f.elements.employee_id.innerHTML = '<option value="">— Choose employee —</option>' + emps.map(e => `<option value="${e.id}">${esc(e.name)} – ${esc(e.designation)}</option>`).join('');
-  letterKind(); $('letter-editor').classList.remove('hidden'); letterPreview(); $('letter-editor').scrollIntoView({ behavior: 'smooth' });
-};
-LF().elements.kind.addEventListener('change', () => { letterKind(); letterPreview(); });
-let lpT; LF().addEventListener('input', () => { clearTimeout(lpT); lpT = setTimeout(letterPreview, 300); });
+  if (l) {
+    [...f.elements].forEach(el => { if (!el.name || ['kind', 'ref_no', 'date', 'title'].includes(el.name)) return;
+      const v = el.name === 'title_ref' ? (kind === 'reference' ? d.title : d.title_ref) : d[el.name];
+      if (v === undefined) return; if (el.type === 'checkbox') el.checked = !!v; else el.value = v; });
+    f.elements.title.value = (copy ? 'Copy of ' : '') + (l.title || '');
+    if (l.employee_id) f.elements.employee_id.value = l.employee_id;
+  }
+  f.elements.ref_no.value = l && !copy ? l.ref_no : suggestRef();
+  f.elements.show_ref.checked = d.show_ref !== false;
+  $('l-head').textContent = (letEditing ? 'Edit ' : 'New ') + kindLabel(kind).toLowerCase() + (letEditing ? ' ' + l.ref_no : '');
+  $('l-state').textContent = '';
+  letterKind();
+  if (kind === 'letterhead') buildEditorPage(l ? (l.kind === 'general' ? generalToHTML(d) : d.html) : starterHTML());
+  $('letter-editor').classList.remove('hidden'); letterPreview(); $('letter-editor').scrollIntoView({ behavior: 'smooth' });
+}
+$('l-new').onclick = () => { openLetter.kind = 'letterhead'; openLetter(null); };
+$('l-new-ref').onclick = () => { openLetter.kind = 'reference'; openLetter(null); };
+$('letter-rows').addEventListener('click', async e => {
+  const b = e.target.closest('[data-letter]'); if (!b) return;
+  const l = letters.find(x => x.id === Number(b.dataset.id)), act = b.dataset.letter;
+  if (act === 'edit') return openLetter(l);
+  if (act === 'copy') return openLetter(l, true);
+  if (act === 'print') return printDocs(await letterPages(l.kind, l.data, l.ref_no, l.verify_code, l.status));
+  if (act === 'delete') {
+    if (!confirm(`Delete letter ${l.ref_no} (“${l.title}”)? This cannot be undone.`)) return;
+    try { await aapi('amc_office_delete_letter', { p_id: l.id }); flash('Letter deleted.'); if (letEditing === l.id) $('letter-editor').classList.add('hidden'); loadLetters(); } catch (err) { flash(err.message, 'error'); }
+  }
+});
+LF().elements.show_ref.addEventListener('change', refreshTop);
+let lpT; LF().addEventListener('input', () => { $('l-state').textContent = 'Unsaved changes'; clearTimeout(lpT); lpT = setTimeout(letterPreview, 300); });
 $('l-fill').onclick = () => {
   const e = emps.find(x => x.id === Number(LF().elements.employee_id.value));
   if (!e) return flash('Choose an employee first.', 'error');
@@ -1422,6 +1562,7 @@ $('l-fill').onclick = () => {
   const expand = x => x.role ? `${x.name} (${x.role})` : x.name;
   const hcs = team.find(x => /head of clinical/i.test(x.role));
   f.employee_name.value = e.name; f.cnic.value = e.cnic; f.title_ref.value = e.designation;
+  if (!f.title.value) f.title.value = 'Employment reference – ' + e.name;
   f.start_date.value = e.join_date || ''; f.end_date.value = e.leave_date || ''; f.emp_type.value = e.employment_type; f.hours.value = e.hours_per_week;
   f.salary.value = e.basic ? e.basic + (e.allowances || []).reduce((s, a) => s + Number(a.amount || 0), 0) : '';
   f.supervisor.value = boss ? `${boss.name}, ${boss.role}` : '';
@@ -1430,20 +1571,44 @@ $('l-fill').onclick = () => {
   if (!e.join_date) flash('This employee has no joining date in their record. Add it under Payroll → Employees.', 'error');
   letterPreview();
 };
-LF().addEventListener('submit', async e => {
-  e.preventDefault();
-  const kind = LF().elements.kind.value, d = letterData();
-  if (kind === 'reference') {
-    if (!d.employee_name || !d.title_ref || !d.start_date) return flash('Employee name, position and start date are required.', 'error');
-    if (!LF().elements.employee_id.value) return flash('Choose the employee from the records.', 'error');
-  } else if (!d.body.trim()) return flash('Please write the letter text.', 'error');
-  if (!d.sign_name) return flash('Please enter who signs the letter.', 'error');
-  if (!confirm('Issue this letter? It will get a reference number and be saved in the register.')) return;
+async function saveLetter(andPrint) {
+  const f = LF(), kind = f.elements.kind.value, d = letterData(), ref = f.elements.ref_no.value.trim();
+  const title = (kind === 'reference' ? d.title_reg : d.title || '').trim() || (kind === 'reference' && d.employee_name ? 'Employment reference – ' + d.employee_name : '');
+  if (!ref) return flash('Please enter a reference number (or click “↻ Next”).', 'error');
+  if (!title) return flash('Please give the letter a title for the register.', 'error');
+  if (kind === 'reference' && (!d.employee_name || !d.title || !d.start_date)) return flash('Employee name, position and start date are required.', 'error');
+  if (kind !== 'reference' && !d.html.replace(/<[^>]+>|&nbsp;|\s/g, '')) return flash('The letter is empty.', 'error');
+  if (kind === 'reference') { d.title = d.title_ref; }
   try {
-    const r = await aapi('amc_office_issue_letter', { p_kind: kind, p_employee_id: Number(LF().elements.employee_id.value) || null,
-      p_title: kind === 'reference' ? 'Employment reference – ' + d.employee_name : d.title || d.subject || 'Letter', p_data: d });
-    flash(`Letter ${r.ref_no} issued.`); $('letter-editor').classList.add('hidden'); loadLetters();
-    printDocs(await letterPages(kind, d, r.ref_no, r.verify_code, 'issued'));
+    const r = await aapi('amc_office_save_letter', { p_id: letEditing, p_kind: kind, p_employee_id: Number(f.elements.employee_id.value) || null, p_title: title, p_ref_no: ref, p_data: d });
+    letEditing = r.id; $('l-state').textContent = 'Saved ✓'; $('l-head').textContent = 'Edit ' + kindLabel(kind).toLowerCase() + ' ' + r.ref_no;
+    flash(`Letter ${r.ref_no} saved.`); await loadLetters();
+    if (andPrint) printDocs(await letterPages(kind, d, r.ref_no, null, 'saved'));
+  } catch (err) { flash(err.message, 'error'); }
+}
+LF().addEventListener('submit', e => { e.preventDefault(); saveLetter(false); });
+$('l-saveprint').onclick = () => saveLetter(true);
+
+// ---- letterhead design ----
+function lhFormFill(cfg) {
+  const f = $('lh-form').elements;
+  f.lines.value = cfg.lines.join('\n'); f.footer.value = cfg.footer || ''; f.bar.checked = cfg.bar; f.watermark.checked = cfg.watermark; f.ref_format.value = cfg.ref_format;
+  lhPreview();
+}
+const lhFromForm = () => { const f = $('lh-form').elements;
+  return { lines: f.lines.value.split('\n').map(x => x.trim()).filter(Boolean), footer: f.footer.value.trim(), bar: f.bar.checked, watermark: f.watermark.checked, ref_format: f.ref_format.value.trim() || 'AMC/{YYYY}/{NNNN}' }; };
+function lhPreview() {
+  const keep = HOSPITAL.letterhead; HOSPITAL.letterhead = lhFromForm();
+  $('lh-prev').innerHTML = letterheadHTML('<div class="ltr-top"><div></div><div class="ltr-date">Ref: ' + esc(nextRefNo(HOSPITAL.letterhead.ref_format, letters.map(l => l.ref_no), todayPK())) + '<br><b>' + longDate(todayPK()) + '</b></div></div><p>Letter text…</p><div style="height:150mm"></div>');
+  HOSPITAL.letterhead = keep;
+}
+$('lh-toggle').onclick = () => { const c = $('lh-design'); c.classList.toggle('hidden'); if (!c.classList.contains('hidden')) lhFormFill(letterheadCfg()); };
+$('lh-form').addEventListener('input', lhPreview);
+$('lh-reset').onclick = () => { const keep = HOSPITAL.letterhead; HOSPITAL.letterhead = {}; const c = letterheadCfg(); HOSPITAL.letterhead = keep; c.ref_format = $('lh-form').elements.ref_format.value || c.ref_format; lhFormFill(c); };
+$('lh-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  try { const cfg = await aapi('amc_office_save_letterhead', { p: lhFromForm() }); HOSPITAL.letterhead = cfg; try { sessionStorage.removeItem('amc_site'); } catch {}
+    flash('Letterhead saved. All letters use it now.'); if (!$('letter-editor').classList.contains('hidden') && LF().elements.kind.value === 'letterhead') buildEditorPage($('rt-ed').innerHTML);
   } catch (err) { flash(err.message, 'error'); }
 });
 

@@ -892,3 +892,26 @@ table.ps td.blank { vertical-align: bottom; }
 .oc-key i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .oc-key i.g-leadership { background: #1257b8; } .oc-key i.g-clinical { background: #c2410c; } .oc-key i.g-allied { background: #047857; }
 .oc-key i.g-nursing { background: #be185d; } .oc-key i.g-admin { background: #6d28d9; } .oc-key i.g-support { background: #475569; }
+/* ===== Letters: rich text editor on the letterhead (v14) ===== */
+.rt-toolbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; background: #fff; border: 1px solid #d7e2f1; border-radius: 12px; padding: 8px; box-shadow: 0 4px 14px rgba(13,43,92,.08); margin-bottom: 10px; }
+.rt-toolbar button, .rt-toolbar select { height: 32px; min-width: 32px; padding: 0 8px; border: 1px solid #d7e2f1; background: #f7faff; color: #0d2b5c; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; }
+.rt-toolbar button:hover, .rt-toolbar select:hover { background: #e8f1fc; border-color: #9cc0ea; }
+.rt-toolbar .sep { width: 1px; height: 24px; background: #d7e2f1; margin: 0 4px; }
+#rt-ed { outline: none; min-height: 150mm; cursor: text; }
+#rt-ed:focus { box-shadow: 0 0 0 2px rgba(18,87,184,.15); border-radius: 4px; }
+.lh-page.rt-editing { background-image: linear-gradient(to bottom, transparent calc(297mm - 2px), #f59e0b calc(297mm - 2px), #f59e0b 297mm, transparent 297mm); background-size: 100% 297mm; }
+.rt-body { font-size: 11pt; line-height: 1.5; }
+.rt-body p { margin: 0 0 3.2mm; }
+.rt-body h2 { font-size: 15pt; color: var(--primary-dark); margin: 4mm 0 2mm; }
+.rt-body h3 { font-size: 12.5pt; color: var(--primary-dark); margin: 3mm 0 2mm; }
+.rt-body blockquote { margin: 0 0 3mm 10mm; }
+.rt-body ul, .rt-body ol { margin: 0 0 3mm; padding-left: 8mm; }
+.rt-body table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm; }
+.rt-body td, .rt-body th { border: .3mm solid #94a3b8; padding: 1.6mm 2.4mm; vertical-align: top; min-width: 12mm; }
+.rt-body hr { border: 0; border-top: .4mm solid #94a3b8; margin: 4mm 0; }
+.rt-body a { color: var(--primary); }
+#rt-ed .pg-break { border-top: 2px dashed #f59e0b; margin: 6mm 0; position: relative; height: 0; }
+#rt-ed .pg-break::after { content: "new letterhead page"; position: absolute; left: 50%; top: -9px; transform: translateX(-50%); background: #fff; color: #b45309; font-size: 11px; padding: 0 8px; }
+.lh-body .rt-body .pg-break { display: none; }
+#lh-prev .lh-page { box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+.rt-toolbar select { width: auto; max-width: 150px; margin: 0; }

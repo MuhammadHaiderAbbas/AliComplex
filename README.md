@@ -54,7 +54,11 @@ Staff panel → Settings → **Main doctor** (currently Dr. Laraib Malik). The m
 - **Payroll → Payslips:** pick a month, create drafts for all employees, edit lines (overtime, deductions, leave days), then **Issue**. Issued payslips are locked and get a verification code; correct mistakes by **Void** and creating a new one. Export CSV for the bank, print one or all.
 - Each payslip shows: name, designation, organisation, financial year (July–June), salary period, gross income, allowances, withholding tax, Provident Fund contribution, net income and amount in words.
 - **Payroll → Tax & PF settings:** yearly tax slabs (pre-filled with 2025-26 salaried rates; **check against the current Finance Act each July**), default PF %, change payroll password.
-- **Letters:** general letters and employment reference letters on the letterhead, with reference numbers (AMC/YYYY/NNNN) and verification codes; reference letters fill in from employee records and the org chart, and can attach the org chart. Issued letters are kept in a register and can be voided.
+- **Letters:** "+ New letter on letterhead" opens the real letterhead page with a rich text editor (headings, bold/italic/underline, sizes, colours, alignment, lists, tables, lines, links, date, signature block, new page). "+ Employment reference letter" fills from employee records and the org chart.
+  - Every letter is saved in the register and can be **edited, printed, copied or deleted** at any time.
+  - The **reference number** is suggested from the format in Letterhead design (default `AMC/{YYYY}/{NNNN}`) and can be changed to anything; the same number cannot be used twice.
+  - **Letterhead design** (Letters tab): contact lines, optional footer text, blue bar, faint logo and the reference number format. Saved and used by every letter and the blank letterhead page.
+  - Letters no longer print a "Verify this document" line.
 
 ## Logo and colours
 The logo is a blue cross with a person figure, a teal swoosh and a heartbeat line, with the name in navy and teal and the tagline "Care you can trust • Multan". Files are in `brand/`: horizontal and stacked versions (SVG and PNG), white versions for dark backgrounds, the icon on its own, and `og-image.png` (the picture shown when the link is shared). Browser and app icons: `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`. The earlier teal shield logo is kept in `brand/shield-logo/`.
