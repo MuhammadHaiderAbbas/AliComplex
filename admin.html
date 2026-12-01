@@ -7,7 +7,7 @@
   <title>Staff Panel | Ali Medical Complex</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="brand/logo-horizontal.svg">
-  <link rel="stylesheet" href="styles.css?v=202611291910">
+  <link rel="stylesheet" href="styles.css?v=202612011222">
   <style>
     body { background: var(--bg-soft); }
     .admin-bar { background: var(--primary-dark); color: #fff; }
@@ -208,7 +208,7 @@
       </div>
       <p class="muted small">Shown on the website’s “Our Team” page and used in reference letters (who reports to whom). Each person can be linked to a doctor profile and a payroll record, so a name is typed once and changes everywhere.</p>
       <div class="card" style="padding:14px;margin-bottom:16px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><b>Preview</b><button class="btn small outline" type="button" onclick="printChart()">Print chart (one page)</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><b>Preview</b> <span class="muted small">(printed copies include the Director’s signature; the website does not)</span><span style="flex:1"></span><button class="btn small outline" type="button" onclick="printChart()">Print chart (one page)</button></div>
         <div id="team-chart"></div>
       </div>
       <div class="table-wrap"><table class="data"><thead><tr><th>Name</th><th>Role</th><th>Group</th><th>Reports to</th><th>Linked to</th><th>On site</th><th></th></tr></thead><tbody id="team-rows"></tbody></table></div>
@@ -552,8 +552,8 @@
 </div>
 
 <div id="print-area"></div>
-<script src="common.js?v=202611291910"></script>
-<script src="docs.js?v=202611291910"></script>
+<script src="common.js?v=202612011222"></script>
+<script src="docs.js?v=202612011222"></script>
 <script>
 const $ = id => document.getElementById(id);
 const SITE_KEYS = ['announcement', 'phone1', 'phone2', 'whatsapp', 'email', 'facebook', 'opd_note', 'legal_name', 'website', 'signatory_name', 'signatory_title', 'provisional_note', 'main_doctor_id'];
@@ -972,7 +972,7 @@ function printDocs(html) {
 
 // ===== org chart =====
 function printChart() {
-  printDocs(letterheadHTML(`<div class="doc-title">ORGANISATION CHART</div>${orgChartHTML(team.filter(t => t.show_on_site)).replace('class="tree-fit', 'data-maxh="470" class="tree-fit')}`)
+  printDocs(letterheadHTML(`<div class="doc-title">ORGANISATION CHART</div>${orgChartHTML(team.filter(t => t.show_on_site), { sign: true }).replace('class="tree-fit', 'data-maxh="560" class="tree-fit')}`)
     .replace('<div class="lh-page" data-no-tr>', '<div class="lh-page chart-page" data-no-tr>'));
 }
 let team = [];
@@ -983,7 +983,7 @@ async function loadTeam() {
   const walk = (p, depth) => { rows.push([p, depth]); kids(p.id).forEach(k => walk(k, depth + 1)); };
   team.filter(t => t.parent_id == null || !ids.has(t.parent_id)).forEach(r => walk(r, 0));
   const name = id => (team.find(t => t.id === id) || {}).name || '—';
-  $('team-chart').innerHTML = orgChartHTML(team.filter(t => t.show_on_site), { scroll: true, minZoom: 0.5 });
+  $('team-chart').innerHTML = orgChartHTML(team.filter(t => t.show_on_site), { scroll: true, minZoom: 0.5, sign: true });
   fitOrgChart($('team-chart'));
   $('team-rows').innerHTML = rows.map(([t, d]) => `<tr>
     <td style="padding-left:${12 + d * 22}px">${d ? '└ ' : ''}<b>${esc(t.name)}</b>${t.qualification ? `<div class="muted small" style="padding-left:${d ? 16 : 0}px">${esc(t.qualification)}</div>` : ''}</td>

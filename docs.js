@@ -175,14 +175,15 @@ function orgTree(list) {
   return { roots, kids };
 }
 // one box: leaders show their designation above the name, everyone else below it
-function ocBox(p, depth, small, isHead) {
+function ocBox(p, depth, small, isHead, g) {
+  const gc = 'g-' + (g || p.grp || 'staff');
   if (p.grp === 'junction') return '';
-  if (p.grp === 'group') return `<div class="ob grp lv2" data-oc="${p.id}"><b>${esc(p.name)}</b></div>`;
+  if (p.grp === 'group') return `<div class="ob grp lv2 ${gc}" data-oc="${p.id}"><b>${esc(p.name)}</b></div>`;
   const top = depth < 2 || /^head of/i.test(p.role || '');
   // colour by level: director, manager, heads of a team, everyone else
   const lv = depth === 0 ? 'lv0' : depth === 1 ? 'lv1' : isHead ? 'lv2' : 'lv3';
   const role = p.role ? `<span class="ob-r">${esc(p.role)}</span>` : '', q = p.qualification ? `<small>${esc(p.qualification)}</small>` : '';
-  return `<div class="ob ${lv} ${depth < 2 ? 'xl' : ''} ${top ? 'top' : ''} ${small ? 'sm' : ''}" data-oc="${p.id}">${top ? role : ''}<b>${esc(p.name)}</b>${top ? '' : role}${q}</div>`;
+  return `<div class="ob ${lv} ${gc} ${depth < 2 ? 'xl' : ''} ${top ? 'top' : ''} ${small ? 'sm' : ''}" data-oc="${p.id}">${top ? role : ''}<b>${esc(p.name)}</b>${top ? '' : role}${q}</div>`;
 }
 function ocKids(p, ch, kids, depth) {
   const lay = ['row', 'column', 'stack'].includes(p.layout) ? p.layout : 'column';
@@ -191,7 +192,7 @@ function ocKids(p, ch, kids, depth) {
   return `${label}<div class="on-kids k-${lay} ${label ? 'lbl' : ''}">${ch.map(c => ocNode(c, kids, depth + 1, small && !kids(c).length)).join('')}</div>`;
 }
 function ocNode(p, kids, depth = 0, small = false) {
-  const ch = kids(p), box = ocBox(p, depth, small, ch.length > 0);
+  const ch = kids(p), box = ocBox(p, depth, small, ch.length > 0, p.grp === 'group' && ch[0] ? ch[0].grp : p.grp);
   if (!ch.length) return `<div class="on">${box}</div>`;
   if (p.layout === 'rail') {
     const [top, ...rest] = ch;
@@ -200,7 +201,7 @@ function ocNode(p, kids, depth = 0, small = false) {
     const [first, ...others] = heads, n = Math.max(heads.length, 2);
     const fk = first ? kids(first) : [];
     return `<div class="on on-rail" data-rail="${p.id}">${box}<div class="rail-g" style="grid-template-columns:repeat(${n},auto)">
-      ${first ? `<div class="rail-h first">${ocBox(first, depth + 1, false, fk.length > 0)}</div>` : ''}
+      ${first ? `<div class="rail-h first">${ocBox(first, depth + 1, false, fk.length > 0, first.grp === 'group' && fk[0] ? fk[0].grp : first.grp)}</div>` : ''}
       ${others.map(o => `<div class="rail-h">${ocNode(o, kids, depth + 1)}</div>`).join('')}
       <div class="rail-l">${fk.length ? ocKids(first, fk, kids, depth + 1) : ''}</div>
       <div class="rail-r" style="grid-column:2 / span ${n - 1}">${items.map(c => `<div class="rail-i">${ocNode(c, kids, depth + 1)}</div>`).join('')}</div>
@@ -221,8 +222,11 @@ const OC_DATA = [];
 function orgChartHTML(list, opts = {}) {
   if (!list.length) return '<p class="muted">No team members to show yet.</p>';
   const { roots, kids } = orgTree(list), i = OC_DATA.push(list) - 1, head = roots.find(isPerson);
-  const sign = opts.sign !== false && head ? `<div class="oc-sign">${esc(head.name)}<br>${esc(head.role || '')}</div>` : '';
-  return `<div class="tree-fit ${opts.scroll ? 'scroll' : ''}" ${opts.minZoom ? `data-minz="${opts.minZoom}"` : ''}><div class="tree" data-no-tr data-oc-set="${i}">${roots.map(r => ocNode(r, kids)).join('')}${sign}</div></div>`;
+  const sign = opts.sign && head ? `<div class="oc-sign">${esc(head.name)}<br>${esc(head.role || '')}</div>` : '';
+  const used = new Set(list.map(p => p.grp));
+  const legend = opts.legend === false ? '' : `<div class="oc-key">${Object.entries(GRP_LABEL).filter(([k, v]) => v && used.has(k))
+    .map(([k, v]) => `<span><i class="g-${k}"></i>${esc(v)}</span>`).join('')}</div>`;
+  return `<div class="tree-fit ${opts.scroll ? 'scroll' : ''}" ${opts.minZoom ? `data-minz="${opts.minZoom}"` : ''}><div class="tree" data-no-tr data-oc-set="${i}">${roots.map(r => ocNode(r, kids)).join('')}<div class="oc-foot">${sign}${legend}</div></div></div>`;
 }
 // Draw the connecting lines and arrows from where the boxes actually ended up
 function ocDraw(tree) {

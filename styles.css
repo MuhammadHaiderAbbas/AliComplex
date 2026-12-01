@@ -872,3 +872,23 @@ table.ps td.blank { vertical-align: bottom; }
 .on-kids.k-column > .on-row > .on-kids.k-row .ob.sm { width: 84px; }
 .ob.sm b { font-size: 12.5px; }
 .rail-h > .ob, .rail-h > .on > .ob { min-width: 170px; }
+/* ===== Org chart colours by department (v13) ===== */
+.ob { --c: #2f86da; --d: #1257b8; --x: #0d2b5c; --t: #e6f0fb; }
+.ob.g-leadership { --c: #2f86da; --d: #1257b8; --x: #0d2b5c; --t: #e6f0fb; }
+.ob.g-clinical { --c: #ea580c; --d: #c2410c; --x: #9a3412; --t: #ffedd5; }
+.ob.g-allied   { --c: #059669; --d: #047857; --x: #065f46; --t: #d9f5ea; }
+.ob.g-nursing  { --c: #db2777; --d: #be185d; --x: #9d174d; --t: #fce4ef; }
+.ob.g-admin    { --c: #7c3aed; --d: #6d28d9; --x: #5b21b6; --t: #ede5fe; }
+.ob.g-support  { --c: #64748b; --d: #475569; --x: #334155; --t: #e8edf3; }
+.ob.lv2 { background: linear-gradient(180deg, var(--d) 0%, var(--x) 100%); border-color: var(--x); color: #fff; }
+.ob.lv3 { background: linear-gradient(180deg, #ffffff 0%, var(--t) 100%); color: #1e293b; border: 1px solid color-mix(in srgb, var(--c) 45%, #fff); border-left: 5px solid var(--c); }
+.ob.lv3 .ob-r { color: var(--x); }
+.ob.lv3 small { color: #475569; opacity: 1; }
+.ob.lv3.sm { border-left-width: 1px; border-top: 4px solid var(--c); }
+.oc-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; margin-top: 22px; flex-wrap: wrap; }
+.oc-foot .oc-sign { margin: 0 0 0 30px; }
+.oc-key { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 12.5px; font-weight: 600; color: #334155; margin-left: auto; }
+.oc-key span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.oc-key i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.oc-key i.g-leadership { background: #1257b8; } .oc-key i.g-clinical { background: #c2410c; } .oc-key i.g-allied { background: #047857; }
+.oc-key i.g-nursing { background: #be185d; } .oc-key i.g-admin { background: #6d28d9; } .oc-key i.g-support { background: #475569; }
