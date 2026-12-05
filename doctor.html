@@ -16,8 +16,8 @@
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=202612051533">
-  <script src="i18n.js?v=202612051533"></script>
+  <link rel="stylesheet" href="styles.css?v=202612051546">
+  <script src="i18n.js?v=202612051546"></script>
 </head>
 <body>
 <div id="site-header"></div>
@@ -28,12 +28,12 @@
 </section>
 </main>
 <div id="site-footer"></div>
-<script src="common.js?v=202612051533"></script>
-<script src="charts.js?v=202612051533"></script>
+<script src="common.js?v=202612051546"></script>
+<script src="charts.js?v=202612051546"></script>
 <script>
 const id = Number(new URLSearchParams(location.search).get('id'));
 const wrap = document.getElementById('wrap');
-rpc('amc_doctor', { p_id: id }).then(d => {
+Promise.all([rpc('amc_doctor', { p_id: id }), loadSite()]).then(([d]) => {
   document.title = `${d.name} – ${d.specialty} | Ali Medical Complex, Multan`;
   const todayKey = ['sun','mon','tue','wed','thu','fri','sat'][new Date(todayPK() + 'T00:00:00').getDay()];
   const bookable = isBookable(d);
@@ -74,16 +74,16 @@ rpc('amc_doctor', { p_id: id }).then(d => {
     </div>
     <aside class="sticky">
       <div class="card">
-        <h3>Clinic timings</h3>
+        ${noBooking(d) ? `<h3>${esc(d.title || d.specialty)}</h3><p class="muted small" style="margin-top:-6px">Ali Medical Complex, Suraj Miani Road</p>` : `<h3>Clinic timings</h3>
         <p class="muted small" style="margin-top:-6px">Ali Medical Complex, Suraj Miani Road</p>
         <table class="timetable">${DAY_ORDER.map(k => `<tr class="${k === todayKey ? 'today' : ''}"><td>${DAY_FULL[k]}</td>
           <td style="text-align:right">${d.schedule[k] ? fmtTime(d.schedule[k][0]) + ' – ' + fmtTime(d.schedule[k][1]) : '<span class="muted">Off</span>'}</td></tr>`).join('')}</table>
-        ${d.leaves.length ? `<div class="alert info" style="margin:14px 0 0">On leave: ${d.leaves.slice(0, 6).map(x => fmtDate(x)).join(', ')}${d.leaves.length > 6 ? '…' : ''}</div>` : ''}
+        ${d.leaves.length ? `<div class="alert info" style="margin:14px 0 0">On leave: ${d.leaves.slice(0, 6).map(x => fmtDate(x)).join(', ')}${d.leaves.length > 6 ? '…' : ''}</div>` : ''}`}
         ${isBookable(d) ? `<div class="next-box"><h4>Next available times</h4><div id="next-slots"><span class="sk sk-btn"></span></div></div>` : ''}
         ${isBookable(d) ? '<div style="margin-top:14px">' + provisionalNote(true) + '</div>' : ''}
         <div style="display:grid;gap:10px;margin-top:6px">
           ${bookable ? `<a class="btn" href="book.html?doctor=${d.id}">Book Appointment</a>` : ''}
-          <a class="btn outline" href="${tel(HOSPITAL.phone1)}">Call ${esc(HOSPITAL.phone1)}</a>
+          ${noBooking(d) ? '' : `<a class="btn outline" href="${tel(HOSPITAL.phone1)}">Call ${esc(HOSPITAL.phone1)}</a>`}
           <button class="btn outline" id="share">Share profile</button>
         </div>
       </div>

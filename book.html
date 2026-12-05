@@ -16,8 +16,8 @@
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=202612051533">
-  <script src="i18n.js?v=202612051533"></script>
+  <link rel="stylesheet" href="styles.css?v=202612051546">
+  <script src="i18n.js?v=202612051546"></script>
 </head>
 <body>
 <div id="site-header"></div>
@@ -91,7 +91,7 @@
 </section>
 </main>
 <div id="site-footer"></div>
-<script src="common.js?v=202612051533"></script>
+<script src="common.js?v=202612051546"></script>
 <script>
 let doctors = [], doc = null, slot = null, booked = null;
 const $ = id => document.getElementById(id);
@@ -230,8 +230,8 @@ $('ics').onclick = () => {
 $('date').min = todayPK();
 const maxD = new Date(todayPK() + 'T00:00:00'); maxD.setDate(maxD.getDate() + 60); $('date').max = maxD.toLocaleDateString('en-CA');
 getDoctors().then(list => {
-  doctors = list;
-  $('docs').innerHTML = list.map(d => {
+  doctors = list.filter(d => !noBooking(d));
+  $('docs').innerHTML = doctors.map(d => {
     const ok = isBookable(d);
     return `<button type="button" class="doc-option ${ok ? '' : 'disabled'}" data-id="${d.id}" ${ok ? '' : 'disabled'}>
       <span class="opt-av">${avatarHTML(d, 'avatar-sm')}</span><b>${esc(d.name)}</b><span>${esc(d.specialty)}${d.fee ? ' · Rs. ' + d.fee.toLocaleString() : ''}${d.review_count ? ' · ★ ' + d.rating : ''}</span><br>

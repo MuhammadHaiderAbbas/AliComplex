@@ -195,6 +195,8 @@ function provisionalNote(small = false) {
 // The hospital's main doctor (Staff panel → Settings) is shown first and chosen by default everywhere
 const mainDoctorId = () => Number(HOSPITAL.main_doctor_id) || 0;
 const mainFirst = list => { const id = mainDoctorId(); return id ? [...list.filter(d => d.id === id), ...list.filter(d => d.id !== id)] : list; };
+// the main doctor has no booking at all (no online slots, no call-to-book)
+const noBooking = d => d && d.id === mainDoctorId() && !isBookable(d);
 function getDoctors() { return Promise.all([rpc('amc_doctors'), loadSite()]).then(([d]) => mainFirst(d)); }
 function doctorCard(d) {
   const today = isBookable(d) && worksToday(d);
@@ -208,11 +210,11 @@ function doctorCard(d) {
       ${d.fee ? `<div>${icon('wallet')}<span>Fee</span><b>Rs. ${d.fee.toLocaleString()}</b></div>` : ''}
       ${d.experience ? `<div>${icon('star')}<span>Experience</span><b>${d.experience} yrs</b></div>` : ''}
     </div>
-    <div class="timing">${icon('clock')}<span>${esc(scheduleText(d.schedule))}</span>${today ? '<span class="pill green">Available today</span>' : ''}</div>
+    ${noBooking(d) ? '' : `<div class="timing">${icon('clock')}<span>${esc(scheduleText(d.schedule))}</span>${today ? '<span class="pill green">Available today</span>' : ''}</div>`}
     ${nextAvailable(d) ? `<div class="next-av">${icon('calendar')}<span>Next available: <b>${esc(nextAvailableText(d))}</b></span></div>` : ''}
     <div class="card-actions">
       <a class="btn outline" href="doctor.html?id=${d.id}">View Profile</a>
-      ${isBookable(d) ? `<a class="btn" href="book.html?doctor=${d.id}">Book</a>` : `<a class="btn" href="${tel(HOSPITAL.phone1)}">Call to Book</a>`}
+      ${isBookable(d) ? `<a class="btn" href="book.html?doctor=${d.id}">Book</a>` : noBooking(d) ? '' : `<a class="btn" href="${tel(HOSPITAL.phone1)}">Call to Book</a>`}
     </div>
   </article>`;
 }

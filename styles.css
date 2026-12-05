@@ -915,3 +915,4 @@ table.ps td.blank { vertical-align: bottom; }
 .lh-body .rt-body .pg-break { display: none; }
 #lh-prev .lh-page { box-shadow: 0 2px 10px rgba(0,0,0,.15); }
 .rt-toolbar select { width: auto; max-width: 150px; margin: 0; }
+.card-actions > :only-child { grid-column: 1 / -1; }
