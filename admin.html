@@ -7,7 +7,7 @@
   <title>Staff Panel | Ali Medical Complex</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="brand/logo-horizontal.svg">
-  <link rel="stylesheet" href="styles.css?v=202612011552">
+  <link rel="stylesheet" href="styles.css?v=202612051533">
   <style>
     body { background: var(--bg-soft); }
     .admin-bar { background: var(--primary-dark); color: #fff; }
@@ -275,7 +275,7 @@
             <li><b>Employees:</b> enter each person’s joining date, salary and allowances. If pay changed over time, add the older pay under <i>Salary history</i>.</li>
             <li><b>Create drafts:</b> pick a range of months below (for example June 2023 to last month) and create all drafts in one go. Each month uses the salary that applied then, the tax rates of its financial year, and only people who were working that month.</li>
             <li><b>Check:</b> open a month in the register, edit any draft (overtime, leave, deductions).</li>
-            <li><b>Issue:</b> issue one payslip or the whole month. Issued payslips are locked, get a verification code and can be printed. To fix one, Void it and create it again.</li>
+            <li><b>Issue:</b> issue one payslip or the whole month to mark it final and print it. Issued payslips can still be edited at any time.</li>
           </ol>
           <div class="filters" style="grid-template-columns:170px 170px auto auto auto;align-items:end;margin:0">
             <div><label for="r-from">From month</label><input type="month" id="r-from" value="2023-06"></div>
@@ -301,14 +301,14 @@
         </div>
         <div class="kpis" id="p-kpis" style="grid-template-columns:repeat(5,1fr)"></div>
         <div class="table-wrap"><table class="data"><thead><tr><th>Code</th><th>Name</th><th>Designation</th><th class="num">Gross</th><th class="num">W/H Tax</th><th class="num">PF</th><th class="num">Net</th><th>Status</th><th></th></tr></thead><tbody id="p-rows"></tbody></table></div>
-        <p class="muted small">Drafts can be edited. <b>Issue</b> locks a payslip and gives it a verification code. To correct an issued payslip, <b>Void</b> it and create a new one.</p>
+        <p class="muted small">Drafts and issued payslips can both be edited. <b>Issue</b> marks a payslip as final. <b>Void</b> cancels it.</p>
 
         <form id="slip-form" class="card hidden" style="margin-top:20px">
           <h3 id="slip-title">Edit payslip</h3>
           <div class="row3">
-            <div class="field"><label>Working days</label><input type="number" name="working_days" min="0" max="31"></div>
-            <div class="field"><label>Days attended</label><input type="number" name="days_attended" min="0" max="31"></div>
-            <div class="field"><label>Leaves</label><input type="number" name="leaves" min="0" max="31"></div>
+            <div class="field"><label>Name</label><input name="name"></div>
+            <div class="field"><label>Designation</label><input name="designation"></div>
+            <div class="field"><label>Emp. Code</label><input name="emp_code"></div>
           </div>
           <div class="grid cols-2" style="gap:16px">
             <div><b>Income</b><div id="earn-rows"></div><button type="button" class="btn small outline" data-add="earn">+ Add income line</button></div>
@@ -320,7 +320,7 @@
           </div>
           <div class="summary" id="slip-totals"></div>
           <div class="actions-row">
-            <button class="btn" type="submit">Save draft</button>
+            <button class="btn" type="submit">💾 Save</button>
             <button class="btn outline" type="button" id="slip-preview">Preview</button>
             <button class="btn outline" type="button" onclick="$('slip-form').classList.add('hidden')">Close</button>
           </div>
@@ -609,8 +609,8 @@
 </div>
 
 <div id="print-area"></div>
-<script src="common.js?v=202612011552"></script>
-<script src="docs.js?v=202612011552"></script>
+<script src="common.js?v=202612051533"></script>
+<script src="docs.js?v=202612051533"></script>
 <script>
 const $ = id => document.getElementById(id);
 const SITE_KEYS = ['announcement', 'phone1', 'phone2', 'whatsapp', 'email', 'facebook', 'opd_note', 'legal_name', 'website', 'signatory_name', 'signatory_title', 'provisional_note', 'main_doctor_id'];
@@ -1148,7 +1148,7 @@ $('r-gen').onclick = async () => {
 $('p-issueall').onclick = async () => {
   const p = $('p-period').value, n = slips.filter(s => s.status === 'draft').length;
   if (!n) return flash('There are no drafts in this month.', 'info');
-  if (!confirm(`Issue all ${n} draft payslip(s) for ${periodLabel(p)}? They will be locked and get verification codes.`)) return;
+  if (!confirm(`Issue all ${n} draft payslip(s) for ${periodLabel(p)}? They will be marked as final (you can still edit them).`)) return;
   try { const k = await aapi('amc_office_month_action', { p_period: p, p_action: 'issue' }); flash(`${k} payslip(s) issued.`); } catch (err) { flash(err.message, 'error'); }
   loadSlips(); loadRegister();
 };
@@ -1227,8 +1227,8 @@ async function loadSlips() {
   $('p-rows').innerHTML = slips.length ? slips.map(s => `<tr style="${s.status === 'void' ? 'opacity:.55' : ''}">
     <td>${esc(s.data.emp_code)}</td><td><b>${esc(s.data.name)}</b></td><td>${esc(s.data.designation)}</td>
     <td class="num">${money(s.data.gross)}</td><td class="num">${money(ded(s, /tax/i))}</td><td class="num">${money(ded(s, /provident/i))}</td><td class="num"><b>${money(s.data.net)}</b></td>
-    <td><span class="badge ${s.status === 'issued' ? 'completed' : s.status === 'void' ? 'cancelled' : 'pending'}">${s.status}</span>${s.verify_code ? `<div class="muted small">${s.verify_code}</div>` : ''}</td>
-    <td style="white-space:nowrap">${s.status === 'draft' ? `<button class="btn small outline" data-slip="edit" data-id="${s.id}">Edit</button> <button class="btn small" data-slip="issue" data-id="${s.id}">Issue</button> <button class="btn small outline" data-slip="delete" data-id="${s.id}">✕</button>` : ''}
+    <td><span class="badge ${s.status === 'issued' ? 'completed' : s.status === 'void' ? 'cancelled' : 'pending'}">${s.status}</span></td>
+    <td style="white-space:nowrap">${s.status !== 'void' ? `<button class="btn small outline" data-slip="edit" data-id="${s.id}">Edit</button> ` : ''}${s.status === 'draft' ? `<button class="btn small" data-slip="issue" data-id="${s.id}">Issue</button> <button class="btn small outline" data-slip="delete" data-id="${s.id}">✕</button>` : ''}
       <button class="btn small outline" data-slip="print" data-id="${s.id}">Print</button>
       ${s.status === 'issued' ? `<button class="btn small outline" data-slip="void" data-id="${s.id}">Void</button>` : ''}</td></tr>`).join('')
     : `<tr><td colspan="9" class="muted center" style="padding:30px">No payslips for ${periodLabel(period)} yet. Click “Create drafts for all employees”.</td></tr>`;
@@ -1250,7 +1250,7 @@ $('p-rows').addEventListener('click', async e => {
   const s = slips.find(x => x.id === Number(b.dataset.id)), act = b.dataset.slip;
   if (act === 'print') return printDocs(payslipHTML(s));
   if (act === 'edit') return editSlip(s);
-  const msg = { issue: `Issue this payslip for ${s.data.name}? It will be locked and get a verification code.`, void: `Void this payslip for ${s.data.name}? It will show as cancelled if anyone verifies it.`, delete: 'Delete this draft?' }[act];
+  const msg = { issue: `Issue this payslip for ${s.data.name}? It will be marked as final; you can still edit it later.`, void: `Void this payslip for ${s.data.name}? It will be marked as cancelled.`, delete: 'Delete this draft?' }[act];
   if (!confirm(msg)) return;
   try { await aapi('amc_office_payslip_action', { p_id: s.id, p_action: act }); flash(act === 'issue' ? 'Payslip issued.' : act === 'void' ? 'Payslip voided.' : 'Draft deleted.'); loadSlips(); loadRegister(); } catch (err) { flash(err.message, 'error'); }
 });
@@ -1262,10 +1262,10 @@ $('p-printall').onclick = () => {
 $('p-csv').onclick = () => {
   const ded = (s, re) => (s.data.deductions.find(x => re.test(x.name)) || {}).amount || 0;
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const head = ['Employee code', 'Name', 'Designation', 'Department', 'Bank A/C', 'Gross', 'Withholding tax', 'Provident Fund', 'Total deductions', 'Net', 'Status', 'Verification code'];
+  const head = ['Employee code', 'Name', 'Designation', 'Department', 'Bank A/C', 'Gross', 'Withholding tax', 'Provident Fund', 'Total deductions', 'Net', 'Status'];
   const csv = '﻿' + [head.join(','), ...slips.map(s => {
     const e = emps.find(x => x.id === s.employee_id) || {};
-    return [s.data.emp_code, s.data.name, s.data.designation, s.data.department, e.bank_account, s.data.gross, ded(s, /tax/i), ded(s, /provident/i), s.data.total_deductions, s.data.net, s.status, s.verify_code].map(q).join(',');
+    return [s.data.emp_code, s.data.name, s.data.designation, s.data.department, e.bank_account, s.data.gross, ded(s, /tax/i), ded(s, /provident/i), s.data.total_deductions, s.data.net, s.status].map(q).join(',');
   })].join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `payroll-${$('p-period').value}.csv`; a.click();
 };
@@ -1287,15 +1287,15 @@ function slipTotals() {
 $('slip-form').addEventListener('input', slipTotals);
 function slipFromForm() {
   const f = $('slip-form'), s = slips.find(x => x.id === slipEditing);
-  return { ...s.data, working_days: Number(f.elements.working_days.value) || 0, days_attended: Number(f.elements.days_attended.value) || 0,
-    leaves: Number(f.elements.leaves.value) || 0, remarks: f.elements.remarks.value.trim(), title_note: f.elements.title_note.value.trim(),
+  return { ...s.data, name: f.elements.name.value.trim() || s.data.name, designation: f.elements.designation.value.trim(), emp_code: f.elements.emp_code.value.trim(),
+    remarks: f.elements.remarks.value.trim(), title_note: f.elements.title_note.value.trim(),
     earnings: readLines('earn-line'), deductions: readLines('ded-line').concat([]).map(x => x) };
 }
 function editSlip(s) {
   slipEditing = s.id;
   const f = $('slip-form');
   $('slip-title').textContent = `Payslip – ${s.data.name}, ${s.data.period_label}`;
-  ['working_days', 'days_attended', 'leaves', 'remarks', 'title_note'].forEach(k => f.elements[k].value = s.data[k] ?? '');
+  ['name', 'designation', 'emp_code', 'remarks', 'title_note'].forEach(k => f.elements[k].value = s.data[k] ?? '');
   $('earn-rows').innerHTML = s.data.earnings.map(x => lineRow('earn-line', x)).join('');
   $('ded-rows').innerHTML = s.data.deductions.map(x => lineRow('ded-line', x)).join('');
   slipTotals(); f.classList.remove('hidden'); f.scrollIntoView({ behavior: 'smooth' });

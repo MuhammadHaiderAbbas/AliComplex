@@ -79,8 +79,6 @@ const isBookable = d => Object.keys(d.schedule || {}).length > 0;
 const SPECIALTIES = [
   { key: 'Diabetes & Hormone', name: 'Diabetes & Hormones', icon: 'drop', short: 'Diabetes (including in pregnancy), thyroid, hormonal disorders, infertility, obesity and puberty problems.',
     conditions: ['Diabetes and its complications', 'Diabetes during pregnancy', 'Thyroid disorders', 'Deficiency or excess of hormones', 'Male and female infertility', 'Obesity and related problems', 'Excessive facial and body hair', 'Early or delayed puberty', 'Hormonal problems in children', 'Menstrual and reproductive hormonal problems'] },
-  { key: 'Pediatrician', name: 'Pediatrics', icon: 'baby', short: 'Newborn care, vaccination, child nutrition, growth and childhood illnesses.',
-    conditions: ['Newborn check-ups', 'Vaccination schedule', 'Fever, cough, diarrhoea and infections', 'Growth and development concerns', 'Child nutrition and feeding advice', 'Asthma and allergies in children'] },
   { key: 'ENT Specialist', name: 'ENT (Ear, Nose & Throat)', icon: 'ear', short: 'Ear, nose, throat and sinus problems in adults and children.',
     conditions: ['Ear pain, discharge and wax', 'Hearing problems', 'Sinusitis and nasal blockage', 'Tonsils and sore throat', 'Allergic rhinitis', 'Voice and swallowing problems'] },
   { key: 'Cardiologist', name: 'Cardiology', icon: 'heart', short: 'Heart health, chest pain, blood pressure and cholesterol.',
@@ -351,7 +349,7 @@ function renderChrome() {
           <li><a href="services.html">Services</a></li><li><a href="contact.html">Contact</a></li></ul></div>
         <div><h4>Patients</h4><ul>
           <li><a href="book.html">Book Appointment</a></li><li><a href="my-booking.html">Check / Cancel Booking</a></li>
-          <li><a href="my-booking.html#review">Leave a Review</a></li><li><a href="faq.html">FAQs</a></li><li><a href="verify.html">Verify a Document</a></li></ul></div>
+          <li><a href="my-booking.html#review">Leave a Review</a></li><li><a href="faq.html">FAQs</a></li></ul></div>
         <div><h4>Contact</h4><ul class="foot-contact">
           <li>${icon('pin')}<span>${esc(HOSPITAL.address)}</span></li>
           <li>${icon('phone')}<a href="${tel(HOSPITAL.phone1)}">${esc(HOSPITAL.phone1)}</a></li>
@@ -359,7 +357,7 @@ function renderChrome() {
           ${HOSPITAL.email ? `<li>${icon('chat')}<a href="mailto:${esc(HOSPITAL.email)}">${esc(HOSPITAL.email)}</a></li>` : ''}
           <li>${icon('clock')}<span>OPD: Monday – Saturday</span></li></ul></div>
       </div>
-      <div class="copy"><span>© ${new Date().getFullYear()} ${HOSPITAL.name}, Multan. All rights reserved.</span><span><a href="verify.html">Verify a Document</a> · <a href="admin.html">Staff Login</a></span></div>
+      <div class="copy"><span>© ${new Date().getFullYear()} ${HOSPITAL.name}, Multan. All rights reserved.</span><span><a href="admin.html">Staff Login</a></span></div>
     </div></footer>
     <button class="to-top" aria-label="Back to top" hidden>↑</button>
     <a class="wa-float" href="${waLink('Assalam o Alaikum, I want to ask about an appointment at Ali Medical Complex.')}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">

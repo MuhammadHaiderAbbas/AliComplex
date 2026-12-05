@@ -13,7 +13,6 @@ Runs completely free: the pages are hosted on GitHub Pages and bookings are stor
 | `index.html` | Home: quick actions, specialties, doctors, why us, patient reviews |
 | `about.html` | About the hospital, values, facilities |
 | `team.html` | Organisation chart, drawn like the hospital's own chart; prints on one A4 landscape page |
-| `verify.html` | Anyone can check a payslip or letter is genuine using its verification code |
 | `letterhead.html` | Blank printable A4 letterhead (print or save as PDF) |
 | `doctors.html` | All doctors with search, specialty filter and "available today" |
 | `doctor.html?id=N` | Doctor profile: qualifications, weekly timetable, leave dates, reviews, book/call/share |
@@ -105,3 +104,9 @@ The site is hosted free on GitHub Pages and served at **https://alimedicalcomple
 - GitHub → repo Settings → Pages: custom domain `alimedicalcomplex.health` (kept in the `CNAME` file), **Enforce HTTPS** on.
 - The old address `muhammadhaiderabbas.github.io/AliComplex/` redirects to the domain.
 - `./set-domain.sh newdomain.com` updates built-in links if the domain ever changes.
+
+## December 2026 changes
+- Payslips show only Name and Designation and Employee Code (no BPS, Stage, joining date, days, branch or account number) and no verification code. Issued payslips can still be edited; Void cancels one.
+- The public "Verify a Document" page has been removed.
+- The main doctor (Dr. Laraib Malik) has no online booking slots; her profile shows "Call to Book".
+- Dr. Nouman Mughal is listed as Consultant (Head of Clinical Services), and Pediatrics is no longer listed as a service. Add it back in `common.js` (SPECIALTIES) if a pediatrician joins.

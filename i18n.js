@@ -187,6 +187,14 @@ const UR = {
   'Something went wrong. Please try again.': 'کچھ غلط ہو گیا۔ براہِ کرم دوبارہ کوشش کریں۔', 'Doctor not found ': 'ڈاکٹر نہیں ملا',
 
   // v11: new team and services
+  "Health Organisation Manager": "ہیلتھ آرگنائزیشن مینیجر",
+  "Consultant": "کنسلٹنٹ",
+  "Head of Clinical Services at Ali Medical Complex.": "علی میڈیکل کمپلیکس کے سربراہ کلینیکل سروسز۔",
+  "Medical Officer for general check-ups and common illnesses, and Health Organisation Manager at Ali Medical Complex.": "عمومی معائنے اور عام بیماریوں کے لیے میڈیکل آفیسر، اور علی میڈیکل کمپلیکس کی ہیلتھ آرگنائزیشن مینیجر۔",
+  "Specialists in diabetes and hormones, ENT, heart, kidney, women’s health and dental care, with physiotherapy, nutrition, laboratory and pharmacy under one roof.": "شوگر اور ہارمونز، کان ناک گلا، دل، گردے، خواتین کی صحت اور دانتوں کے ماہرین، ساتھ فزیوتھراپی، غذائیت، لیبارٹری اور فارمیسی ایک ہی چھت تلے۔",
+  "Ali Medical Complex is a healthcare facility at Chungi No. 1, Suraj Miani Road, Multan. We bring together specialists in diabetes and hormones, ENT, cardiology, nephrology (kidney), gynecology and dentistry so that families can get expert care in one place.": "علی میڈیکل کمپلیکس چونگی نمبر 1، سورج میانی روڈ، ملتان میں ایک طبی مرکز ہے۔ یہاں شوگر اور ہارمونز، کان ناک گلا، دل، گردوں، زنانہ امراض اور دانتوں کے ماہرین ایک ہی جگہ موجود ہیں تاکہ خاندانوں کو ایک جگہ ماہرانہ علاج مل سکے۔",
+  "Diabetes & Hormones, ENT, Cardiology, Nephrology, Gynecology, Dental": "شوگر و ہارمونز، ای این ٹی، دل، گردے، زنانہ امراض، دانت",
+  "Consultations with specialists in ten fields of medicine and dentistry.": "طب اور دندان سازی کے دس شعبوں کے ماہرین سے مشورہ۔",
   "★ Main Doctor": "★ مرکزی ڈاکٹر",
   "Hospital Letterhead": "ہسپتال کا لیٹر ہیڈ",
   "Print on A4, or save as PDF (choose “Save as PDF” in the print window)": "A4 پر پرنٹ کریں، یا پی ڈی ایف محفوظ کریں (پرنٹ ونڈو میں “Save as PDF” منتخب کریں)",
@@ -288,6 +296,7 @@ const UR = {
   "Services": "سروسز",
   "Ali Medical Complex is a healthcare facility at Chungi No. 1, Suraj Miani Road, Multan. We bring together specialists in eye care, ENT, cardiology, gynecology, dermatology, pediatrics and dentistry so that families can get expert care in one place.": "علی میڈیکل کمپلیکس چونگی نمبر 1، سورج میانی روڈ، ملتان پر واقع ایک طبی مرکز ہے۔ ہم آنکھ، کان ناک گلا، دل، زنانہ امراض، جلد، بچوں اور دانتوں کے ماہرین کو ایک جگہ اکٹھا کرتے ہیں تاکہ خاندانوں کو ایک ہی جگہ ماہرانہ علاج مل سکے۔",
   "Our doctors are supported by an allied health team (physiotherapy, nutrition, occupational therapy and psychology), a nursing team, an in-house laboratory under a pathologist, and a pharmacy run by a Pharm-D pharmacist. The hospital is led by our Director, with a Primary Health Organisation Manager overseeing day-to-day services.": "ہمارے ڈاکٹروں کے ساتھ الائیڈ ہیلتھ ٹیم (فزیوتھراپی، غذائیت، آکیوپیشنل تھراپی اور نفسیات)، نرسنگ ٹیم، پیتھالوجسٹ کی زیرِ نگرانی لیبارٹری اور فارم ڈی فارماسسٹ کی فارمیسی موجود ہے۔ ہسپتال کی قیادت ڈائریکٹر کرتے ہیں، اور روزمرہ خدمات کی نگرانی پرائمری ہیلتھ آرگنائزیشن مینیجر کرتی ہیں۔",
+  "Our doctors are supported by an allied health team (physiotherapy, nutrition, occupational therapy and psychology), a nursing team, an in-house laboratory under a pathologist, and a pharmacy run by a Pharm-D pharmacist. The hospital is led by our Director, with a Health Organisation Manager overseeing day-to-day services.": "ہمارے ڈاکٹروں کے ساتھ الائیڈ ہیلتھ ٹیم (فزیوتھراپی، غذائیت، آکیوپیشنل تھراپی اور نفسیات)، نرسنگ ٹیم، پیتھالوجسٹ کی زیرِ نگرانی لیبارٹری اور فارم ڈی فارماسسٹ کی فارمیسی موجود ہے۔ ہسپتال کی قیادت ڈائریکٹر کرتے ہیں، اور روزمرہ خدمات کی نگرانی ہیلتھ آرگنائزیشن مینیجر کرتی ہیں۔",
   "Eye, ENT, Cardiology, Gynecology, Dermatology, Pediatrics, Dental": "آنکھ، ای این ٹی، دل، زنانہ امراض، جلد، بچے، دانت",
   "Consultations with specialists in seven fields of medicine and dentistry.": "طب اور دندان سازی کے سات شعبوں کے ماہرین سے مشورہ۔",
   "Laboratory & pharmacy": "لیبارٹری اور فارمیسی",
