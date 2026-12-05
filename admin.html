@@ -7,7 +7,7 @@
   <title>Staff Panel | Ali Medical Complex</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="brand/logo-horizontal.svg">
-  <link rel="stylesheet" href="styles.css?v=202612051546">
+  <link rel="stylesheet" href="styles.css?v=202612051602">
   <style>
     body { background: var(--bg-soft); }
     .admin-bar { background: var(--primary-dark); color: #fff; }
@@ -609,8 +609,8 @@
 </div>
 
 <div id="print-area"></div>
-<script src="common.js?v=202612051546"></script>
-<script src="docs.js?v=202612051546"></script>
+<script src="common.js?v=202612051602"></script>
+<script src="docs.js?v=202612051602"></script>
 <script>
 const $ = id => document.getElementById(id);
 const SITE_KEYS = ['announcement', 'phone1', 'phone2', 'whatsapp', 'email', 'facebook', 'opd_note', 'legal_name', 'website', 'signatory_name', 'signatory_title', 'provisional_note', 'main_doctor_id'];
@@ -1325,7 +1325,7 @@ async function loadEmps() {
 }
 function editEmp(id) {
   const e = emps.find(x => x.id === id) || { emp_code: '', name: '', designation: '', department: '', cnic: '', phone: '', join_date: '', leave_date: '', employment_type: 'Full-time',
-    hours_per_week: 48, bank_account: '', basic: 0, allowances: [{ name: 'HRA', amount: '' }, { name: 'Utility', amount: '' }, { name: 'Adhoc', amount: '' }, { name: 'Medical Allowance', amount: '' }, { name: 'Fuel & Dvr Allowance', amount: '' }],
+    hours_per_week: 48, bank_account: '', basic: 0, allowances: [{ name: 'Utility', amount: '' }, { name: 'Adhoc', amount: '' }, { name: 'Medical Allowance', amount: '' }, { name: 'Fuel & Dvr Allowance', amount: '' }],
     pf_percent: officeCfg?.pf_default || 0, tax_mode: 'auto', tax_manual: 0, team_id: null, active: true };
   empEditing = id || null;
   const f = $('emp-form'); empCur = e;

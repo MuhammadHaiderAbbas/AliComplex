@@ -55,7 +55,7 @@ function letterheadHTML(content, opts = {}) {
 // Pay & Allowances | Others Allowances | Deductions, then Gross Pay and Net Amount.
 const OTHER_ALLOW = /medical|fuel|driver|dvr|conveyance|transport|arrear|overtime|big city|disl|other|incentive/i;
 const PS_STD = {
-  pay: [['Basic', /^basic/i], ['HRA', /hra|house/i], ['Utility', /utilit/i], ['Adhoc 15%', /adhoc|ad-hoc/i], ['Eid Bonus', /bonus/i]],
+  pay: [['Basic', /^basic/i], ['Utility', /utilit/i], ['Adhoc 15%', /adhoc|ad-hoc/i], ['Eid Bonus', /bonus/i]],
   oth: [['Fuel & Dvr Allowance', /fuel|dvr|driver/i], ['Medical Allowance', /medical/i], ['Disl/Big City Allce', /disl|big city/i], ['Arrears', /arrear/i], ['Others Add', /^others? add/i]],
   ded: [['Income Tax', /tax/i], ['Provident Fund', /provident|\bpf\b/i], ['Misc. Deduction', /misc/i], ['Adv/Loan', /adv|loan/i], ['Others Ded', /^others? ded/i], ['Incremental Difference', /increment/i]]
 };
