@@ -922,3 +922,4 @@ table.ps td.blank { vertical-align: bottom; }
   .ps-page { height: 209mm; break-after: page; page-break-after: always; }
   .ps-page:last-child { break-after: auto; page-break-after: auto; }
 }
+.ps-date { float: right; font-size: 9.5pt; font-weight: 600; color: #1b1b1b; }

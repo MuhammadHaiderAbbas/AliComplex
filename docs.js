@@ -89,12 +89,11 @@ function payslipHTML(s) {
     <table class="ps">
       <colgroup><col style="width:18%"><col style="width:10%"><col style="width:22%"><col style="width:12%"><col style="width:19%"><col style="width:19%"></colgroup>
       <tr><th class="hd">Name and<br>Designation:</th><td colspan="3" class="val">${esc(d.name)}${d.designation ? ', ' + esc(d.designation) : ''}</td><th class="hd">Emp. Code:</th><td class="val">${esc(d.emp_code)}</td></tr>
-      <tr><th class="hd">Issue Date:</th><td colspan="5" class="val">${d.issue_date ? longDate(d.issue_date) : ''}</td></tr>
       <tr class="cols"><th>Pay &amp; Allowances</th><th>Amount</th><th>Others Allowances</th><th>Amount</th><th>Deductions</th><th>Amount</th></tr>
       ${body}
       <tr class="tot"><th colspan="5">Gross Pay</th><td class="val">${Math.round(d.gross)}</td></tr>
       <tr class="tot"><th colspan="5">Net Amount</th><td class="val">${Math.round(d.net)}</td></tr>
-      <tr><td colspan="6" class="blank"><span class="ps-note">This is a system-generated payslip and does not require a signature or stamp.</span></td></tr>
+      <tr><td colspan="6" class="blank"><span class="ps-note">This is a system-generated payslip and does not require a signature or stamp.</span>${d.issue_date ? `<span class="ps-date">Issue Date: ${longDate(d.issue_date)}</span>` : ''}</td></tr>
     </table>
   </div>`;
 }
