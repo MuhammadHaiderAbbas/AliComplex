@@ -7,7 +7,7 @@
   <title>Staff Panel | Ali Medical Complex</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="brand/logo-horizontal.svg">
-  <link rel="stylesheet" href="styles.css?v=202612051602">
+  <link rel="stylesheet" href="styles.css?v=202612081221">
   <style>
     body { background: var(--bg-soft); }
     .admin-bar { background: var(--primary-dark); color: #fff; }
@@ -290,9 +290,10 @@
           <summary style="cursor:pointer"><b>Payroll register</b> <span class="muted small">— every month from June 2023. Click a month to open it.</span></summary>
           <div class="table-wrap" style="margin-top:10px;max-height:360px;overflow:auto"><table class="data"><thead><tr><th>Month</th><th>Financial year</th><th class="num">Drafts</th><th class="num">Issued</th><th class="num">Voided</th><th class="num">Net total</th><th></th></tr></thead><tbody id="reg-rows"></tbody></table></div>
         </details>
-        <div class="filters" style="grid-template-columns:200px auto auto auto auto auto 1fr;align-items:end">
+        <div class="filters" style="grid-template-columns:180px auto 160px auto auto auto auto 1fr;align-items:end">
           <div><label for="p-period">Salary month</label><input type="month" id="p-period" min="2020-01"></div>
           <button class="btn small" id="p-gen">Create drafts for this month</button>
+          <div><label for="p-issue-date">Issue date</label><input type="date" id="p-issue-date"></div>
           <button class="btn small" id="p-issueall">✓ Issue all drafts</button>
           <button class="btn small outline" id="p-delall">✕ Delete all drafts</button>
           <button class="btn small outline" id="p-csv">⬇ Export CSV</button>
@@ -315,6 +316,7 @@
             <div><b>Deductions</b><div id="ded-rows"></div><button type="button" class="btn small outline" data-add="ded">+ Add deduction line</button></div>
           </div>
           <div class="row" style="margin-top:14px">
+            <div class="field"><label>Issue date <span class="muted" style="font-weight:400">(printed on the slip)</span></label><input name="issue_date" type="date"></div>
             <div class="field"><label>Title addition (optional)</label><input name="title_note" maxlength="60" placeholder="e.g. & Eid ul Adha Bonus"></div>
             <div class="field"><label>Remarks (optional, printed on slip)</label><input name="remarks" maxlength="200"></div>
           </div>
@@ -609,8 +611,8 @@
 </div>
 
 <div id="print-area"></div>
-<script src="common.js?v=202612051602"></script>
-<script src="docs.js?v=202612051602"></script>
+<script src="common.js?v=202612081221"></script>
+<script src="docs.js?v=202612081221"></script>
 <script>
 const $ = id => document.getElementById(id);
 const SITE_KEYS = ['announcement', 'phone1', 'phone2', 'whatsapp', 'email', 'facebook', 'opd_note', 'legal_name', 'website', 'signatory_name', 'signatory_title', 'provisional_note', 'main_doctor_id'];
@@ -1111,6 +1113,7 @@ const monthsBetween = (a, b) => { const out = []; let [y, m] = a.split('-').map(
   while (y < y2 || (y === y2 && m <= m2)) { out.push(`${y}-${String(m).padStart(2, '0')}`); m++; if (m > 12) { m = 1; y++; } if (out.length > 600) break; } return out; };
 async function loadPayroll() {
   if (!$('p-period').value) $('p-period').value = lastMonth();
+  if (!$('p-issue-date').value) $('p-issue-date').value = todayPK();
   if (!$('r-to').value) $('r-to').value = lastMonth();
   if (!officeCfg?.tax_slabs_fy) officeCfg = await aapi('amc_office_settings');
   await loadEmps(); await Promise.all([loadSlips(), loadRegister()]);
@@ -1148,8 +1151,8 @@ $('r-gen').onclick = async () => {
 $('p-issueall').onclick = async () => {
   const p = $('p-period').value, n = slips.filter(s => s.status === 'draft').length;
   if (!n) return flash('There are no drafts in this month.', 'info');
-  if (!confirm(`Issue all ${n} draft payslip(s) for ${periodLabel(p)}? They will be marked as final (you can still edit them).`)) return;
-  try { const k = await aapi('amc_office_month_action', { p_period: p, p_action: 'issue' }); flash(`${k} payslip(s) issued.`); } catch (err) { flash(err.message, 'error'); }
+  if (!confirm(`Issue all ${n} draft payslip(s) for ${periodLabel(p)} with issue date ${$('p-issue-date').value ? longDate($('p-issue-date').value) : 'today'}? They will be marked as final (you can still edit them).`)) return;
+  try { const k = await aapi('amc_office_month_action', { p_period: p, p_action: 'issue', p_issue_date: $('p-issue-date').value || null }); flash(`${k} payslip(s) issued.`); } catch (err) { flash(err.message, 'error'); }
   loadSlips(); loadRegister();
 };
 $('p-delall').onclick = async () => {
@@ -1252,7 +1255,7 @@ $('p-rows').addEventListener('click', async e => {
   if (act === 'edit') return editSlip(s);
   const msg = { issue: `Issue this payslip for ${s.data.name}? It will be marked as final; you can still edit it later.`, void: `Void this payslip for ${s.data.name}? It will be marked as cancelled.`, delete: 'Delete this draft?' }[act];
   if (!confirm(msg)) return;
-  try { await aapi('amc_office_payslip_action', { p_id: s.id, p_action: act }); flash(act === 'issue' ? 'Payslip issued.' : act === 'void' ? 'Payslip voided.' : 'Draft deleted.'); loadSlips(); loadRegister(); } catch (err) { flash(err.message, 'error'); }
+  try { await aapi('amc_office_payslip_action', { p_id: s.id, p_action: act, p_issue_date: act === 'issue' ? ($('p-issue-date').value || null) : null }); flash(act === 'issue' ? 'Payslip issued.' : act === 'void' ? 'Payslip voided.' : 'Draft deleted.'); loadSlips(); loadRegister(); } catch (err) { flash(err.message, 'error'); }
 });
 $('p-printall').onclick = () => {
   const list = slips.filter(s => s.status === 'issued');
@@ -1288,14 +1291,14 @@ $('slip-form').addEventListener('input', slipTotals);
 function slipFromForm() {
   const f = $('slip-form'), s = slips.find(x => x.id === slipEditing);
   return { ...s.data, name: f.elements.name.value.trim() || s.data.name, designation: f.elements.designation.value.trim(), emp_code: f.elements.emp_code.value.trim(),
-    remarks: f.elements.remarks.value.trim(), title_note: f.elements.title_note.value.trim(),
+    remarks: f.elements.remarks.value.trim(), title_note: f.elements.title_note.value.trim(), issue_date: f.elements.issue_date.value,
     earnings: readLines('earn-line'), deductions: readLines('ded-line').concat([]).map(x => x) };
 }
 function editSlip(s) {
   slipEditing = s.id;
   const f = $('slip-form');
   $('slip-title').textContent = `Payslip – ${s.data.name}, ${s.data.period_label}`;
-  ['name', 'designation', 'emp_code', 'remarks', 'title_note'].forEach(k => f.elements[k].value = s.data[k] ?? '');
+  ['name', 'designation', 'emp_code', 'remarks', 'title_note', 'issue_date'].forEach(k => f.elements[k].value = s.data[k] ?? '');
   $('earn-rows').innerHTML = s.data.earnings.map(x => lineRow('earn-line', x)).join('');
   $('ded-rows').innerHTML = s.data.deductions.map(x => lineRow('ded-line', x)).join('');
   slipTotals(); f.classList.remove('hidden'); f.scrollIntoView({ behavior: 'smooth' });
