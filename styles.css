@@ -923,3 +923,7 @@ table.ps td.blank { vertical-align: bottom; }
   .ps-page:last-child { break-after: auto; page-break-after: auto; }
 }
 .ps-date { float: right; font-size: 9.5pt; font-weight: 600; color: #1b1b1b; }
+/* "Issued: date" on the top left, level with the title, in the note line's font */
+.ps-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10mm; margin: 0 9mm 2.5mm 0; }
+.ps-head .ps-title { margin: 0; }
+.ps-issued { font-size: 9.5pt; font-style: italic; color: #333; white-space: nowrap; }

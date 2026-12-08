@@ -85,7 +85,7 @@ function payslipHTML(s) {
   return `<div class="ps-page" data-no-tr>
     ${stamp}
     <div class="ps-logo"><img src="brand/logo-stacked.svg" alt="Ali Medical Complex"></div>
-    <div class="ps-title">${title}</div>
+    <div class="ps-head"><span class="ps-issued">${d.issue_date ? `Issued: ${longDate(d.issue_date)}` : ''}</span><div class="ps-title">${title}</div></div>
     <table class="ps">
       <colgroup><col style="width:18%"><col style="width:10%"><col style="width:22%"><col style="width:12%"><col style="width:19%"><col style="width:19%"></colgroup>
       <tr><th class="hd">Name and<br>Designation:</th><td colspan="3" class="val">${esc(d.name)}${d.designation ? ', ' + esc(d.designation) : ''}</td><th class="hd">Emp. Code:</th><td class="val">${esc(d.emp_code)}</td></tr>
@@ -93,7 +93,7 @@ function payslipHTML(s) {
       ${body}
       <tr class="tot"><th colspan="5">Gross Pay</th><td class="val">${Math.round(d.gross)}</td></tr>
       <tr class="tot"><th colspan="5">Net Amount</th><td class="val">${Math.round(d.net)}</td></tr>
-      <tr><td colspan="6" class="blank"><span class="ps-note">This is a system-generated payslip and does not require a signature or stamp.</span>${d.issue_date ? `<span class="ps-date">Issue Date: ${longDate(d.issue_date)}</span>` : ''}</td></tr>
+      <tr><td colspan="6" class="blank"><span class="ps-note">This is a system-generated payslip and does not require a signature or stamp.</span></td></tr>
     </table>
   </div>`;
 }
