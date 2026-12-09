@@ -7,7 +7,7 @@
   <title>Staff Panel | Ali Medical Complex</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="brand/logo-horizontal.svg">
-  <link rel="stylesheet" href="styles.css?v=202612081422">
+  <link rel="stylesheet" href="styles.css?v=202612091845">
   <style>
     body { background: var(--bg-soft); }
     .admin-bar { background: var(--primary-dark); color: #fff; }
@@ -348,6 +348,11 @@
             <div class="field"><label>Phone</label><input name="phone"></div>
           </div>
           <div class="row3">
+            <div class="field"><label>Blood group</label><select name="blood_group"><option value="">—</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+            <div class="field"><label>Valid up to</label><input name="valid_upto" type="date"></div>
+            <div class="field"></div>
+          </div>
+          <div class="row3">
             <div class="field"><label>Date of joining</label><input name="join_date" type="date"></div>
             <div class="field"><label>Date of leaving (if left)</label><input name="leave_date" type="date"></div>
             <div class="field"><label>Bank account no.</label><input name="bank_account"></div>
@@ -611,8 +616,8 @@
 </div>
 
 <div id="print-area"></div>
-<script src="common.js?v=202612081422"></script>
-<script src="docs.js?v=202612081422"></script>
+<script src="common.js?v=202612091845"></script>
+<script src="docs.js?v=202612091845"></script>
 <script>
 const $ = id => document.getElementById(id);
 const SITE_KEYS = ['announcement', 'phone1', 'phone2', 'whatsapp', 'email', 'facebook', 'opd_note', 'legal_name', 'website', 'signatory_name', 'signatory_title', 'provisional_note', 'main_doctor_id'];
@@ -1333,7 +1338,7 @@ function editEmp(id) {
   empEditing = id || null;
   const f = $('emp-form'); empCur = e;
   $('emp-title').textContent = id ? 'Edit ' + e.name : 'Add employee';
-  ['emp_code', 'name', 'designation', 'department', 'cnic', 'phone', 'join_date', 'leave_date', 'employment_type', 'hours_per_week', 'bank_account', 'basic', 'pf_percent', 'tax_mode', 'tax_manual', 'bps', 'stage']
+  ['emp_code', 'name', 'designation', 'department', 'cnic', 'phone', 'join_date', 'leave_date', 'employment_type', 'hours_per_week', 'bank_account', 'basic', 'pf_percent', 'tax_mode', 'tax_manual', 'bps', 'stage', 'blood_group', 'valid_upto']
     .forEach(k => f.elements[k].value = e[k] ?? '');
   f.elements.active.value = e.active ? '1' : '0';
   const takenE = new Set(emps.filter(x => x.id !== id && x.team_id).map(x => x.team_id));
@@ -1363,7 +1368,7 @@ $('hist-rows').addEventListener('click', e => { if (e.target.matches('[data-delh
 $('emp-form').addEventListener('submit', async ev => {
   ev.preventDefault();
   const f = ev.target, p = {};
-  ['emp_code', 'name', 'designation', 'department', 'cnic', 'phone', 'join_date', 'leave_date', 'employment_type', 'hours_per_week', 'bank_account', 'basic', 'pf_percent', 'tax_mode', 'tax_manual', 'team_id', 'bps', 'stage']
+  ['emp_code', 'name', 'designation', 'department', 'cnic', 'phone', 'join_date', 'leave_date', 'employment_type', 'hours_per_week', 'bank_account', 'basic', 'pf_percent', 'tax_mode', 'tax_manual', 'team_id', 'bps', 'stage', 'blood_group', 'valid_upto']
     .forEach(k => p[k] = f.elements[k].value);
   p.active = f.elements.active.value === '1';
   p.allowances = readLines('allow-line').filter(a => a.amount);
